@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "completed": true,
+      "item_id": "clean-1",
+      "notes": "Done."
+    },
+    {
+      "completed": true,
+      "item_id": "clean-2",
+      "notes": "Done."
+    },
+    {
+      "completed": true,
+      "item_id": "clean-3",
+      "notes": "Done."
+    },
+    {
+      "completed": true,
+      "item_id": "clean-4",
+      "notes": "Done."
+    },
+    {
+      "completed": true,
+      "item_id": "clean-5",
+      "notes": "Done."
+    }
+  ]
+}

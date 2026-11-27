@@ -1,0 +1,35 @@
+{
+  "counts": {
+    "high": 2,
+    "low": 0,
+    "medium": 0,
+    "unacknowledged": 2
+  },
+  "generated_at": "2030-01-11T07:00:00+00:00",
+  "items": [
+    {
+      "acknowledged": false,
+      "acknowledgement": null,
+      "escalated_at": null,
+      "job_id": null,
+      "key": "scheduler_stale:auto_dispatch:never",
+      "kind": "scheduler_stale",
+      "message": "Scheduler task auto_dispatch has not run on time. Is the scheduler process running?",
+      "reference_id": "auto_dispatch",
+      "severity": "high",
+      "since": "2030-01-11T07:00:00+00:00"
+    },
+    {
+      "acknowledged": false,
+      "acknowledgement": null,
+      "escalated_at": null,
+      "job_id": "job-0de8acd223ad4622abe859751c427b0f",
+      "key": "dispatch_no_candidate:job-0de8acd223ad4622abe859751c427b0f:2030-01-11T04:00:00+00:00",
+      "kind": "dispatch_no_candidate",
+      "message": "No eligible, available worker for this job.",
+      "reference_id": null,
+      "severity": "high",
+      "since": "2030-01-11T04:00:00+00:00"
+    }
+  ]
+}

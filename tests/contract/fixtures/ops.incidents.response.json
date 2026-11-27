@@ -1,0 +1,21 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "acknowledged_at": null,
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "description": "A loose socket near the sink.",
+      "id": "inc-ec7d8651d50441d388e1bd399e699be4",
+      "incident_type": "safety_hazard",
+      "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+      "severity": "high",
+      "status": "reported",
+      "title": "Exposed wiring",
+      "updated_at": "2030-01-03T04:30:00+00:00",
+      "worker_id": "w-e2e"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 1
+}

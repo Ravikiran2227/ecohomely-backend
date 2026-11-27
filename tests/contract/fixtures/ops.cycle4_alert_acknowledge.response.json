@@ -1,0 +1,16 @@
+{
+  "acknowledged": true,
+  "acknowledgement": {
+    "at": "2030-01-11T07:00:00+00:00",
+    "by": "ops-e2e",
+    "note": "Contract: looking into it"
+  },
+  "escalated_at": null,
+  "job_id": null,
+  "key": "scheduler_stale:auto_dispatch:never",
+  "kind": "scheduler_stale",
+  "message": "Scheduler task auto_dispatch has not run on time. Is the scheduler process running?",
+  "reference_id": "auto_dispatch",
+  "severity": "high",
+  "since": "2030-01-11T07:00:00+00:00"
+}

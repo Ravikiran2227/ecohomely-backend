@@ -1,0 +1,53 @@
+{
+  "assigned_worker_id": null,
+  "candidates": [
+    {
+      "availability_status": "available",
+      "current_workload": 0,
+      "eligibility_reason": "Active skill and approved qualification on file.",
+      "eligibility_status": "eligible",
+      "exclusion_reasons": [],
+      "has_capacity": true,
+      "is_available": true,
+      "max_capacity": 3,
+      "rank": 1,
+      "schedule_covers_window": true,
+      "scheduled_at_start": true,
+      "territory_covered": true,
+      "training_status": "approved",
+      "worker_active": true,
+      "worker_id": "w-e2e",
+      "workforce_type": "employee"
+    },
+    {
+      "availability_status": "available",
+      "current_workload": 0,
+      "eligibility_reason": "Active skill and approved qualification on file.",
+      "eligibility_status": "eligible",
+      "exclusion_reasons": [],
+      "has_capacity": true,
+      "is_available": true,
+      "max_capacity": 3,
+      "rank": 2,
+      "schedule_covers_window": true,
+      "scheduled_at_start": true,
+      "territory_covered": true,
+      "training_status": "approved",
+      "worker_active": true,
+      "worker_id": "w-other",
+      "workforce_type": "employee"
+    }
+  ],
+  "dispatchable": true,
+  "estimated_duration_minutes": 120,
+  "evaluated_at": "2030-01-01T12:00:00+00:00",
+  "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+  "job_status": "ready_for_dispatch",
+  "pending_offers": [],
+  "reason": null,
+  "reconciliation_pending": false,
+  "scheduled_at": "2030-01-03T04:30:00+00:00",
+  "service_category": "Cleaning",
+  "territory_id": "terr-e2e",
+  "workforce_type": null
+}

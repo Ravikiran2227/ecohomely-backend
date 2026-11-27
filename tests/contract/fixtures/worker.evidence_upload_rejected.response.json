@@ -1,0 +1,15 @@
+{
+  "upload": {
+    "content_type": null,
+    "expires_at": "2030-01-03T05:30:00+00:00",
+    "height_px": null,
+    "id": "eup-e83fbaaf35ef407ebd294e72823fa1f6",
+    "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+    "rejected_reason": "image_too_small",
+    "size_bytes": null,
+    "status": "rejected",
+    "submitted": false,
+    "type": "after",
+    "width_px": null
+  }
+}

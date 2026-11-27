@@ -1,0 +1,25 @@
+{
+  "booking_id": "job-d608f4a4c23d45a6b26874cfb74db6be",
+  "checkout": null,
+  "due_kind": null,
+  "job_id": "job-d608f4a4c23d45a6b26874cfb74db6be",
+  "payment": {
+    "amount_minor": 58941,
+    "currency": "INR",
+    "kind": "advance",
+    "refunded_minor": 0,
+    "status": "cancelled"
+  },
+  "payments": [
+    {
+      "amount_minor": 58941,
+      "checkout": null,
+      "currency": "INR",
+      "expires_at": "2030-01-10T03:15:00+00:00",
+      "id": "pay-3f3b67de373143cc9ced3d1620118709",
+      "kind": "advance",
+      "provider_order_id": "order_mock_1315f10874ca57",
+      "status": "cancelled"
+    }
+  ]
+}

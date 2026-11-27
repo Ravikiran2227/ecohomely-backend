@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "current_status": "en_route",
+      "reason": "service_started"
+    },
+    "message": "This booking can no longer be cancelled."
+  }
+}

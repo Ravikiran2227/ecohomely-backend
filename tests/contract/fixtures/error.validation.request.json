@@ -1,0 +1,11 @@
+{
+  "address": "1 Test Street",
+  "area": "Indiranagar",
+  "estimated_duration_minutes": 5,
+  "instructions": "Ring twice.",
+  "latitude": 12.9716,
+  "longitude": 77.5946,
+  "package_name": "Deep Home Cleaning",
+  "scheduled_at": "2030-01-03T10:00:00+05:30",
+  "service_id": "cleaning"
+}

@@ -1,0 +1,61 @@
+{
+  "entries": [
+    {
+      "active": true,
+      "day_of_week": 0,
+      "end_time": "20:00",
+      "id": "sched-7532e672ba2442089429b30859e494e6",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 1,
+      "end_time": "20:00",
+      "id": "sched-54ae75666ba94cf6b4b3bf0668851d93",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 2,
+      "end_time": "20:00",
+      "id": "sched-5f72bd4d8f754eeab649495352ba59bf",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 3,
+      "end_time": "20:00",
+      "id": "sched-70371c8a451f4bba87de2a9f55c76435",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 4,
+      "end_time": "20:00",
+      "id": "sched-e557cf05f12b43409b7ed7adee1c5364",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 5,
+      "end_time": "20:00",
+      "id": "sched-acd71ded5a674d00b4d6802e1d5cfff8",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "active": true,
+      "day_of_week": 6,
+      "end_time": "20:00",
+      "id": "sched-d71ebe6444344f1580e05697c61875a7",
+      "start_time": "08:00",
+      "updated_at": "2030-01-01T12:00:00+00:00"
+    }
+  ],
+  "worker_id": "w-e2e"
+}

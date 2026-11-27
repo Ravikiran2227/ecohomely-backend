@@ -1,0 +1,51 @@
+{
+  "items": [
+    {
+      "completed_at": null,
+      "id": "clean-1",
+      "instruction": "Include shelves, window sills, and fixtures.",
+      "is_completed": false,
+      "is_required": true,
+      "notes": null,
+      "title": "Dust all surfaces"
+    },
+    {
+      "completed_at": null,
+      "id": "clean-2",
+      "instruction": null,
+      "is_completed": false,
+      "is_required": true,
+      "notes": null,
+      "title": "Mop all floors"
+    },
+    {
+      "completed_at": null,
+      "id": "clean-3",
+      "instruction": "Sink, toilet, and shower/tub.",
+      "is_completed": false,
+      "is_required": true,
+      "notes": null,
+      "title": "Clean bathroom fixtures"
+    },
+    {
+      "completed_at": null,
+      "id": "clean-4",
+      "instruction": null,
+      "is_completed": false,
+      "is_required": true,
+      "notes": null,
+      "title": "Empty trash bins"
+    },
+    {
+      "completed_at": null,
+      "id": "clean-5",
+      "instruction": null,
+      "is_completed": false,
+      "is_required": false,
+      "notes": null,
+      "title": "Wipe down kitchen counters"
+    }
+  ],
+  "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+  "submitted": false
+}

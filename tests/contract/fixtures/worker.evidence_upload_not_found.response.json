@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "reason": "upload_not_found",
+      "upload_id": "eup-d2b36918e64b4fa991c4bd4dfeceeb16"
+    },
+    "message": "The photo has not been uploaded yet."
+  }
+}

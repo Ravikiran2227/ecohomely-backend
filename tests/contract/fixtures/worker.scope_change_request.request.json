@@ -1,0 +1,8 @@
+{
+  "change_type": "additional_service",
+  "description": "The customer asked for the balcony too.",
+  "priority": "medium",
+  "requested_quantity": 1,
+  "requested_scope": "Clean the balcony.",
+  "title": "Balcony cleaning"
+}

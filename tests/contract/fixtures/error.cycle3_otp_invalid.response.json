@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "validation",
+    "details": {
+      "attempts_remaining": 4,
+      "purpose": "start",
+      "reason": "otp_invalid"
+    },
+    "message": "That code is not correct."
+  }
+}

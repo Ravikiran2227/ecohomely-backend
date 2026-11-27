@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "validation_failures": [
+        "territory_missing"
+      ]
+    },
+    "message": "This job cannot be validated."
+  }
+}

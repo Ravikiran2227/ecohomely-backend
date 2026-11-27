@@ -1,0 +1,23 @@
+{
+  "upload": {
+    "content_type": null,
+    "expires_at": "2030-01-03T05:30:00+00:00",
+    "height_px": null,
+    "id": "eup-c6576dadbe02488182b7a6935275dbcc",
+    "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+    "rejected_reason": null,
+    "size_bytes": null,
+    "status": "pending",
+    "submitted": false,
+    "type": "before",
+    "width_px": null
+  },
+  "upload_request": {
+    "expires_at": "2030-01-03T04:40:00+00:00",
+    "headers": {
+      "Content-Type": "image/jpeg"
+    },
+    "method": "PUT",
+    "url": "https://storage.test/upload/2YwoAMqU-XNmUR5b6DFCPA"
+  }
+}

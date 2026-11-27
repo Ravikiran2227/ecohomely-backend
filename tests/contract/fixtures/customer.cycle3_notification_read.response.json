@@ -1,0 +1,11 @@
+{
+  "body": "Your Cleaning professional proposed extra work. Review it in the app.",
+  "category": "extra_work_proposed",
+  "created_at": "2030-01-11T04:00:00+00:00",
+  "delivery": "simulated",
+  "id": "ntf-b7f080fe0af248bfb75e672800968920",
+  "job_id": "job-59b499c18c3440d3b3d0439247a542cf",
+  "offer_id": null,
+  "read_at": "2030-01-11T04:00:00+00:00",
+  "title": "Extra work needs your approval"
+}

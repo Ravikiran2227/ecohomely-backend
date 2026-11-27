@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "not_found",
+    "details": {
+      "reason": "alert_not_active"
+    },
+    "message": "No active alert has this key (it may have cleared)."
+  }
+}

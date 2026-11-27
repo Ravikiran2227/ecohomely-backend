@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "validation",
+    "details": [
+      {
+        "loc": [
+          "body",
+          "signature"
+        ],
+        "msg": "The payment signature is not valid.",
+        "type": "signature_invalid"
+      }
+    ],
+    "message": "Request validation failed."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "acknowledged_at": null,
+  "allowed_transitions": [
+    "acknowledged"
+  ],
+  "created_at": "2030-01-03T04:30:00+00:00",
+  "description": "A loose socket near the sink.",
+  "history": [
+    {
+      "actor_id": "w-e2e",
+      "actor_type": "worker",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "details": {
+        "severity": "high"
+      },
+      "event_type": "reported",
+      "from_status": null,
+      "id": 1,
+      "note_id": null,
+      "to_status": null
+    },
+    {
+      "actor_id": "w-e2e",
+      "actor_type": "worker",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "details": null,
+      "event_type": "note_added",
+      "from_status": null,
+      "id": 2,
+      "note_id": "inn-f53d27bbb0de4bc88d09b3e7c180d812",
+      "to_status": null
+    },
+    {
+      "actor_id": "ops-e2e",
+      "actor_type": "operations",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "details": null,
+      "event_type": "note_added",
+      "from_status": null,
+      "id": 3,
+      "note_id": "inn-2bf826f6b99744d387350b058459133c",
+      "to_status": null
+    }
+  ],
+  "id": "inc-ec7d8651d50441d388e1bd399e699be4",
+  "incident_type": "safety_hazard",
+  "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+  "job_status": "in_progress",
+  "notes": [
+    {
+      "author_id": "w-e2e",
+      "author_type": "worker",
+      "body": "I switched off the bathroom circuit.",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "id": "inn-f53d27bbb0de4bc88d09b3e7c180d812"
+    },
+    {
+      "author_id": "ops-e2e",
+      "author_type": "operations",
+      "body": "Called the worker; the customer was informed.",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "id": "inn-2bf826f6b99744d387350b058459133c"
+    }
+  ],
+  "severity": "high",
+  "status": "reported",
+  "title": "Exposed wiring",
+  "updated_at": "2030-01-03T04:30:00+00:00",
+  "worker_id": "w-e2e"
+}

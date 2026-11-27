@@ -1,0 +1,33 @@
+{
+  "active": false,
+  "dispatch_ready": false,
+  "events": [
+    {
+      "actor_id": "ops-e2e",
+      "created_at": "2030-01-11T07:00:00+00:00",
+      "event_type": "created_inactive",
+      "reason": "approved application; awaiting activation"
+    },
+    {
+      "actor_id": "ops-e2e",
+      "created_at": "2030-01-11T07:00:00+00:00",
+      "event_type": "activated",
+      "reason": null
+    },
+    {
+      "actor_id": "ops-e2e",
+      "created_at": "2030-01-11T07:00:00+00:00",
+      "event_type": "deactivated",
+      "reason": "Contract: documents expired"
+    }
+  ],
+  "missing": [
+    "territory",
+    "skill",
+    "qualification",
+    "capacity",
+    "schedule"
+  ],
+  "open_job_ids": [],
+  "worker_id": "w-d11cb2146c30"
+}

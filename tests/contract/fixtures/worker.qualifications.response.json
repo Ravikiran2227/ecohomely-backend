@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "approved_at": "2030-01-01T12:00:00+00:00",
+      "id": "qual-6c7ca0e23a27436eb3f1245d9d7bd032",
+      "service_id": "cleaning",
+      "status": "approved",
+      "updated_at": "2030-01-01T12:00:00+00:00",
+      "worker_id": "w-e2e"
+    }
+  ]
+}

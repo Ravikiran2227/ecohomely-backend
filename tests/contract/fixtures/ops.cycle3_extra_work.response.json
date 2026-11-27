@@ -1,0 +1,30 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "amount_minor": 50000,
+      "catalogue_item_id": null,
+      "charge_status": "not_collected",
+      "currency": "INR",
+      "decided_at": "2030-01-11T04:00:00+00:00",
+      "decision_reason": null,
+      "description": "The customer asked for the balcony too.",
+      "events": [],
+      "gst_minor": 9000,
+      "gst_rate_bps": 1800,
+      "id": "xw-f21ce9a772b241509dc3a76db7a9a73e",
+      "job_id": "job-0f41d5de34a340109701bc2a85d1d97c",
+      "job_status": "in_progress",
+      "proposed_at": "2030-01-11T04:00:00+00:00",
+      "quantity": null,
+      "status": "approved",
+      "title": "Balcony cleaning",
+      "total_minor": 59000,
+      "unit_amount_minor": null,
+      "worker_id": "w-e2e"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 1
+}

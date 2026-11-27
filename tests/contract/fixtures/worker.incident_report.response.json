@@ -1,0 +1,25 @@
+{
+  "acknowledged_at": null,
+  "created_at": "2030-01-03T04:30:00+00:00",
+  "description": "A loose socket near the sink.",
+  "history": [
+    {
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "event_type": "reported",
+      "from_status": null,
+      "to_status": null
+    }
+  ],
+  "id": "inc-ec7d8651d50441d388e1bd399e699be4",
+  "incident_type": "safety_hazard",
+  "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+  "notes": [],
+  "severity": "high",
+  "status": "reported",
+  "title": "Exposed wiring",
+  "updated_at": "2030-01-03T04:30:00+00:00",
+  "urgent_contact": {
+    "available": true,
+    "phone": "+91 00000 00000"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "validation",
+    "details": [
+      {
+        "loc": [
+          "body",
+          "name"
+        ],
+        "msg": "A name is required to create your customer account.",
+        "type": "name_required"
+      }
+    ],
+    "message": "Request validation failed."
+  }
+}

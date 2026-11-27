@@ -1,0 +1,44 @@
+{
+  "address": "12 CMH Road",
+  "area": "Indiranagar",
+  "cancellation": {
+    "cancelled_at": "2030-01-10T03:00:00+00:00",
+    "cancelled_by": "customer",
+    "fee_minor": 0,
+    "reason": "change_of_plans"
+  },
+  "created_at": "2030-01-10T03:00:00+00:00",
+  "estimated_duration_minutes": 120,
+  "follow_up_id": null,
+  "follow_up_of": null,
+  "id": "job-557e3a8aa7294069a836de2f4565c358",
+  "instructions": null,
+  "package_name": "Full Deep Bathroom Cleaning",
+  "payment": {
+    "amount_minor": 58941,
+    "currency": "INR",
+    "kind": "advance",
+    "refunded_minor": 58941,
+    "status": "refunded"
+  },
+  "price": {
+    "advance_minor": 58941,
+    "balance_minor": 58941,
+    "currency": "INR",
+    "gst_minor": 17982,
+    "gst_rate_bps": 1800,
+    "split_rule": "50_50_v1",
+    "status": "provisional",
+    "subtotal_minor": 99900,
+    "total_minor": 117882
+  },
+  "professional": null,
+  "reference": "EH-4565C358",
+  "scheduled_at": "2030-01-11T04:30:00+00:00",
+  "service_category": "Bathroom Cleaning",
+  "stage": {
+    "code": "cancelled",
+    "description": "This booking was cancelled.",
+    "label": "Cancelled"
+  }
+}

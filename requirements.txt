@@ -1,0 +1,28 @@
+# Phase 2.9D: 0.121 is the first release with Depends(..., scope="function"),
+# which the request session relies on (Phase 2.9C D1, app/db/session.py).
+fastapi>=0.121,<1
+uvicorn>=0.30,<1
+sqlalchemy>=2.0,<2.1
+alembic>=1.13,<2
+pydantic-settings>=2.4,<3
+psycopg[binary]>=3.2,<4
+# Module 55E-1: Firebase ID-token verification (project id only, no credentials).
+firebase-admin>=6.9,<7
+# Phase 2: Microsoft Entra ID access-token verification (RS256 + JWKS). Already
+# installed as a firebase-admin dependency; declared because it is used directly.
+pyjwt[crypto]>=2.8,<3
+# Phase 2.5B: server-side evidence image validation, metadata stripping and
+# JPEG re-encoding (U10).
+pillow>=13,<14
+# Phase 2.5C: Azure Blob evidence storage with Microsoft Entra credentials
+# (Managed Identity) and user-delegation SAS. No account keys.
+azure-storage-blob>=12.19,<13
+azure-identity>=1.15,<2
+# M10/R2: the CA bundle used by requests/httpx (Firebase, Azure). 2026.10.23
+# drops the compromised emSign ECC Root CA - G3 (GHSA-6q48-6c7w-9gw2);
+# declared so a constraints refresh can never bring the old bundle back.
+certifi>=2026.10.23,<2027
+# M10/R3: transitive (google-auth -> pyasn1-modules). 0.6.5 fixes four decoder
+# CPU-exhaustion advisories (CVE-2026-119194..119197); declared so a constraints
+# refresh can never bring an older decoder back.
+pyasn1>=0.6.5,<0.7

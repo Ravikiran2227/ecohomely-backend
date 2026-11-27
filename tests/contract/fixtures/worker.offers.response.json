@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "expires_at": "2030-01-01T12:30:00+00:00",
+      "id": "offer-248b2834c6204096a130fd1756f40d33",
+      "job_id": "job-450bc3cd308545849abfb0c2ddffc973",
+      "job_summary": {
+        "area": "Indiranagar",
+        "distance_km": null,
+        "estimated_duration_minutes": 120,
+        "fee_minor": 25000,
+        "package_name": "Deep Home Cleaning",
+        "payout": {
+          "amount_minor": 25000,
+          "currency": "INR"
+        },
+        "scheduled_at": "2030-01-03T04:30:00+00:00",
+        "service_id": "cleaning",
+        "service_name": "Cleaning"
+      },
+      "offered_at": "2030-01-01T12:00:00+00:00",
+      "priority": "normal",
+      "rejection_reason": null,
+      "response_at": null,
+      "status": "pending",
+      "worker_id": "w-e2e"
+    }
+  ]
+}

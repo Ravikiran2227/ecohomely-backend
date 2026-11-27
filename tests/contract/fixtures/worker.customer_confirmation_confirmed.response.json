@@ -1,0 +1,11 @@
+{
+  "confirmation": {
+    "customer_name": "E2E Customer",
+    "decided_at": "2030-01-03T06:10:00+00:00",
+    "id": "conf-159d24853818421f9b8ffe228ec881b0",
+    "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+    "note": null,
+    "requested_at": "2030-01-03T06:10:00+00:00",
+    "status": "confirmed"
+  }
+}

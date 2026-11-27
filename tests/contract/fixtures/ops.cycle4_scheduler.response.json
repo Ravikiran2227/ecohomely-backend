@@ -1,0 +1,90 @@
+{
+  "enabled": true,
+  "generated_at": "2030-01-11T07:00:00+00:00",
+  "tasks": [
+    {
+      "consecutive_failures": 0,
+      "enabled": true,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": "2030-01-11T07:00:00+00:00",
+      "last_started_at": "2030-01-11T07:00:00+00:00",
+      "last_status": "ok",
+      "next_run_at": "2030-01-11T07:01:00+00:00",
+      "stale": false,
+      "task": "offer_expiry"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": true,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": null,
+      "last_started_at": null,
+      "last_status": null,
+      "next_run_at": null,
+      "stale": true,
+      "task": "auto_dispatch"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": true,
+      "interval_seconds": 30,
+      "last_error_type": null,
+      "last_finished_at": "2030-01-11T07:00:00+00:00",
+      "last_started_at": "2030-01-11T07:00:00+00:00",
+      "last_status": "ok",
+      "next_run_at": "2030-01-11T07:00:30+00:00",
+      "stale": false,
+      "task": "deliver"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": false,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": null,
+      "last_started_at": null,
+      "last_status": null,
+      "next_run_at": null,
+      "stale": false,
+      "task": "alert_escalation"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": false,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": null,
+      "last_started_at": null,
+      "last_status": null,
+      "next_run_at": null,
+      "stale": false,
+      "task": "payment_expiry"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": false,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": null,
+      "last_started_at": null,
+      "last_status": null,
+      "next_run_at": null,
+      "stale": false,
+      "task": "no_partner_cancel"
+    },
+    {
+      "consecutive_failures": 0,
+      "enabled": false,
+      "interval_seconds": 60,
+      "last_error_type": null,
+      "last_finished_at": null,
+      "last_started_at": null,
+      "last_status": null,
+      "next_run_at": null,
+      "stale": false,
+      "task": "service_area_alert"
+    }
+  ]
+}

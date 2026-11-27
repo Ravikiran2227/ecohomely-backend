@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "reason": "phone_in_use"
+    },
+    "message": "This phone number is already registered to another customer account."
+  }
+}

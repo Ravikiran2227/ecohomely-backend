@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "forbidden",
+    "details": {
+      "reason": "worker_inactive"
+    },
+    "message": "This worker account is inactive."
+  }
+}

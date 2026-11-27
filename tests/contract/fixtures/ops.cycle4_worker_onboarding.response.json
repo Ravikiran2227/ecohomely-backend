@@ -1,0 +1,162 @@
+{
+  "activation": {
+    "active": false,
+    "dispatch_ready": false,
+    "events": [
+      {
+        "actor_id": "ops-e2e",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "event_type": "created_inactive",
+        "reason": "approved application; awaiting activation"
+      },
+      {
+        "actor_id": "ops-e2e",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "event_type": "activated",
+        "reason": null
+      },
+      {
+        "actor_id": "ops-e2e",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "event_type": "deactivated",
+        "reason": "Contract: documents expired"
+      }
+    ],
+    "missing": [
+      "territory",
+      "skill",
+      "qualification",
+      "capacity",
+      "schedule"
+    ],
+    "open_job_ids": [],
+    "worker_id": "w-2537202dfa71"
+  },
+  "application": {
+    "approved_pincodes": [],
+    "decision_reason": null,
+    "documents": [
+      {
+        "decision_reason": null,
+        "doc_type": "aadhaar",
+        "number_last4": "9013",
+        "status": "verified",
+        "updated_at": "2030-01-11T07:00:00+00:00",
+        "upload_id": null,
+        "verified_at": "2030-01-11T07:00:00+00:00"
+      },
+      {
+        "decision_reason": null,
+        "doc_type": "bank",
+        "number_last4": "4322",
+        "status": "verified",
+        "updated_at": "2030-01-11T07:00:00+00:00",
+        "upload_id": null,
+        "verified_at": "2030-01-11T07:00:00+00:00"
+      },
+      {
+        "decision_reason": null,
+        "doc_type": "photo",
+        "number_last4": null,
+        "status": "verified",
+        "updated_at": "2030-01-11T07:00:00+00:00",
+        "upload_id": null,
+        "verified_at": "2030-01-11T07:00:00+00:00"
+      }
+    ],
+    "events": [
+      {
+        "actor_type": "applicant",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": null,
+        "event_type": "submitted"
+      },
+      {
+        "actor_type": "applicant",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "aadhaar"
+        },
+        "event_type": "document_submitted"
+      },
+      {
+        "actor_type": "applicant",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "bank"
+        },
+        "event_type": "document_submitted"
+      },
+      {
+        "actor_type": "applicant",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "photo"
+        },
+        "event_type": "document_submitted"
+      },
+      {
+        "actor_type": "operations",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": null,
+        "event_type": "review_started"
+      },
+      {
+        "actor_type": "operations",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "aadhaar"
+        },
+        "event_type": "document_verified"
+      },
+      {
+        "actor_type": "operations",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "bank"
+        },
+        "event_type": "document_verified"
+      },
+      {
+        "actor_type": "operations",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "doc_type": "photo"
+        },
+        "event_type": "document_verified"
+      },
+      {
+        "actor_type": "operations",
+        "created_at": "2030-01-11T07:00:00+00:00",
+        "details": {
+          "worker_id": "w-2537202dfa71"
+        },
+        "event_type": "approved"
+      }
+    ],
+    "home_pincode": null,
+    "id": "wap-89d2bf477cb34dae86f15ca9f89ddc27",
+    "name": "Contract Applicant Four",
+    "partner_type": "solo",
+    "phone": "+919800000998",
+    "phone_last4": "0998",
+    "preferred_area": "Indiranagar",
+    "requested_pincodes": [],
+    "required_documents": [
+      "aadhaar",
+      "bank",
+      "photo"
+    ],
+    "reviewed_at": "2030-01-11T07:00:00+00:00",
+    "reviewed_by": "ops-e2e",
+    "service_categories": [
+      "cleaning"
+    ],
+    "status": "approved",
+    "submitted_at": "2030-01-11T07:00:00+00:00",
+    "training_assignment_id": null,
+    "training_assignment_status": null,
+    "updated_at": "2030-01-11T07:00:00+00:00",
+    "worker_id": "w-2537202dfa71"
+  }
+}

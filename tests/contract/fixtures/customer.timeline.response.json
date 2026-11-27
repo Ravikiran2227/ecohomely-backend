@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "code": "request_received",
+      "description": null,
+      "label": "Booking request received",
+      "occurred_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "code": "request_reviewed",
+      "description": null,
+      "label": "Booking request reviewed",
+      "occurred_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "code": "finding_professional",
+      "description": null,
+      "label": "Finding your professional",
+      "occurred_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "code": "professional_confirmed",
+      "description": null,
+      "label": "Professional confirmed",
+      "occurred_at": "2030-01-01T12:00:00+00:00"
+    },
+    {
+      "code": "on_the_way",
+      "description": null,
+      "label": "Professional is on the way",
+      "occurred_at": "2030-01-03T04:30:00+00:00"
+    },
+    {
+      "code": "arrived",
+      "description": null,
+      "label": "Professional arrived",
+      "occurred_at": "2030-01-03T04:30:00+00:00"
+    },
+    {
+      "code": "service_started",
+      "description": null,
+      "label": "Service started",
+      "occurred_at": "2030-01-03T04:30:00+00:00"
+    },
+    {
+      "code": "service_completed",
+      "description": "Service evidence was submitted for your review.",
+      "label": "Service completed",
+      "occurred_at": "2030-01-03T06:10:00+00:00"
+    },
+    {
+      "code": "you_confirmed",
+      "description": null,
+      "label": "You confirmed the service",
+      "occurred_at": "2030-01-03T06:10:00+00:00"
+    },
+    {
+      "code": "quality_check",
+      "description": null,
+      "label": "Final quality check",
+      "occurred_at": "2030-01-03T06:10:00+00:00"
+    },
+    {
+      "code": "completed",
+      "description": null,
+      "label": "Completed",
+      "occurred_at": "2030-01-03T06:10:00+00:00"
+    }
+  ]
+}

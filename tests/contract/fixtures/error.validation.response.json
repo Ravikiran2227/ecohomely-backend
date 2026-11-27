@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "validation",
+    "details": [
+      {
+        "loc": [
+          "body",
+          "estimated_duration_minutes"
+        ],
+        "msg": "Input should be greater than or equal to 30",
+        "type": "greater_than_equal"
+      }
+    ],
+    "message": "Request validation failed."
+  }
+}

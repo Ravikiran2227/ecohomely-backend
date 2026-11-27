@@ -1,0 +1,52 @@
+{
+  "approved_pincodes": [],
+  "decision_reason": null,
+  "documents": [
+    {
+      "decision_reason": null,
+      "doc_type": "aadhaar",
+      "number_last4": "9012",
+      "status": "submitted",
+      "updated_at": "2030-01-11T04:00:00+00:00",
+      "upload_id": null,
+      "verified_at": null
+    },
+    {
+      "decision_reason": null,
+      "doc_type": "bank",
+      "number_last4": "4321",
+      "status": "submitted",
+      "updated_at": "2030-01-11T04:00:00+00:00",
+      "upload_id": null,
+      "verified_at": null
+    },
+    {
+      "decision_reason": null,
+      "doc_type": "photo",
+      "number_last4": null,
+      "status": "submitted",
+      "updated_at": "2030-01-11T04:00:00+00:00",
+      "upload_id": null,
+      "verified_at": null
+    }
+  ],
+  "home_pincode": null,
+  "id": "wap-6d506b4013a24fd1beb7503489b34db7",
+  "name": "Contract Applicant",
+  "partner_type": "solo",
+  "phone_last4": "0999",
+  "preferred_area": "Indiranagar",
+  "requested_pincodes": [],
+  "required_documents": [
+    "aadhaar",
+    "bank",
+    "photo"
+  ],
+  "service_categories": [
+    "cleaning"
+  ],
+  "status": "submitted",
+  "submitted_at": "2030-01-11T04:00:00+00:00",
+  "updated_at": "2030-01-11T04:00:00+00:00",
+  "worker_id": null
+}

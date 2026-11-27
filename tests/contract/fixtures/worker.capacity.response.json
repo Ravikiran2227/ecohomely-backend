@@ -1,0 +1,9 @@
+{
+  "as_of": "2030-01-01T12:00:00+00:00",
+  "current_workload": 1,
+  "has_capacity": true,
+  "max_capacity": 3,
+  "updated_at": "2030-01-01T12:00:00+00:00",
+  "worker_id": "w-e2e",
+  "workforce_type": "employee"
+}

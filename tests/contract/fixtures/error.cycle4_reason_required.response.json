@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "validation",
+    "details": {
+      "reason": "reason_required"
+    },
+    "message": "A reason is required to deactivate a worker."
+  }
+}

@@ -1,0 +1,22 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Phase 2.10C: local secrets, local data and generated output.
+# Environment files other than the documented example.
+.env.*
+!.env.example
+# Local database files (tests use temporary or disposable databases).
+*.db
+*.sqlite
+*.sqlite3
+# Logs and coverage output.
+*.log
+.coverage
+htmlcov/
+# Signing and key material.
+*.jks
+*.keystore
+*.pem

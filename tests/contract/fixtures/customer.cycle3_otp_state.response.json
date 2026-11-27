@@ -1,0 +1,25 @@
+{
+  "booking_id": "job-59b499c18c3440d3b3d0439247a542cf",
+  "items": [
+    {
+      "active_expires_at": null,
+      "attempts_remaining": null,
+      "issuable": true,
+      "issues_remaining": 5,
+      "purpose": "start",
+      "required": true,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "active_expires_at": null,
+      "attempts_remaining": null,
+      "issuable": false,
+      "issues_remaining": 5,
+      "purpose": "completion",
+      "required": true,
+      "verified": false,
+      "verified_at": null
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "captured_at": "2030-01-03T04:30:00+00:00",
+      "id": "evd-b868ada35af247bc862f2f55285b3876",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "note": null,
+      "reference": "evidence:eup-c6576dadbe02488182b7a6935275dbcc",
+      "type": "before",
+      "worker_id": "w-other"
+    },
+    {
+      "captured_at": "2030-01-03T04:30:00+00:00",
+      "id": "evd-bbb0316616384645ad61aff883871099",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "note": null,
+      "reference": "evidence:eup-acb64640c94b45128fcbc3816f34e2e4",
+      "type": "after",
+      "worker_id": "w-other"
+    }
+  ],
+  "job": {
+    "address": "1 Test Street",
+    "area": "Indiranagar",
+    "assigned_worker_id": "w-other",
+    "assigned_workforce_type": "employee",
+    "created_at": "2030-01-02T04:30:00+00:00",
+    "customer_name": "E2E Customer",
+    "estimated_duration_minutes": 120,
+    "id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+    "instructions": "Ring twice.",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "package_name": "Deep Home Cleaning",
+    "priority": "normal",
+    "re_clean_of_job_id": null,
+    "scheduled_at": "2030-01-03T04:30:00+00:00",
+    "service_category": "Cleaning",
+    "status": "evidence_submitted",
+    "updated_at": "2030-01-03T04:30:00+00:00"
+  }
+}

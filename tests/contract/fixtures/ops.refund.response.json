@@ -1,0 +1,12 @@
+{
+  "amount_minor": 10000,
+  "created_at": "2030-01-10T03:00:00+00:00",
+  "id": "rfd-7a6335ddc6f347f29ce2860d0623c840",
+  "payment_id": "pay-49cff1def6bd451da418371181c36941",
+  "provider_refund_id": "rfnd_mock_95a4418cc54025",
+  "reason": "goodwill",
+  "requested_by_id": "ops-e2e",
+  "requested_by_type": "operations",
+  "status": "processed",
+  "updated_at": "2026-11-18T04:01:57+00:00"
+}

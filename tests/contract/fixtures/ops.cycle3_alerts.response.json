@@ -1,0 +1,13 @@
+{
+  "generated_at": "2030-01-11T06:00:00+00:00",
+  "items": [
+    {
+      "job_id": "job-0de8acd223ad4622abe859751c427b0f",
+      "kind": "dispatch_no_candidate",
+      "message": "No eligible, available worker for this job.",
+      "reference_id": null,
+      "severity": "high",
+      "since": "2030-01-11T04:00:00+00:00"
+    }
+  ]
+}

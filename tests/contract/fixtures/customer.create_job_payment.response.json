@@ -1,0 +1,56 @@
+{
+  "address": "12 CMH Road",
+  "area": "Indiranagar",
+  "created_at": "2030-01-10T03:00:00+00:00",
+  "estimated_duration_minutes": 120,
+  "id": "job-549708a78b5741608664c13595df1315",
+  "instructions": null,
+  "latitude": 12.9716,
+  "longitude": 77.5946,
+  "package_id": "bathroom-full-deep",
+  "package_name": "Full Deep Bathroom Cleaning",
+  "package_version": 1,
+  "payment": {
+    "amount_minor": 58941,
+    "currency": "INR",
+    "expires_at": "2030-01-10T03:15:00+00:00",
+    "key_id": "mock_key_id",
+    "kind": "advance",
+    "payment_id": "pay-dbc53c879481433ca0c1d75ddf8fc788",
+    "provider": "mock",
+    "provider_order_id": "order_mock_67837f8d4b49a0",
+    "status": "created"
+  },
+  "payments": [
+    {
+      "amount_minor": 58941,
+      "checkout": {
+        "amount_minor": 58941,
+        "key_id": "mock_key_id",
+        "order_id": "order_mock_67837f8d4b49a0"
+      },
+      "currency": "INR",
+      "expires_at": "2030-01-10T03:15:00+00:00",
+      "id": "pay-dbc53c879481433ca0c1d75ddf8fc788",
+      "kind": "advance",
+      "provider_order_id": "order_mock_67837f8d4b49a0",
+      "status": "created"
+    }
+  ],
+  "price": {
+    "advance_minor": 58941,
+    "balance_minor": 58941,
+    "currency": "INR",
+    "gst_minor": 17982,
+    "gst_rate_bps": 1800,
+    "split_rule": "50_50_v1",
+    "status": "provisional",
+    "subtotal_minor": 99900,
+    "total_minor": 117882
+  },
+  "quantity": 1,
+  "scheduled_at": "2030-01-11T04:30:00+00:00",
+  "service_category": "Bathroom Cleaning",
+  "status": "payment_pending",
+  "updated_at": "2030-01-10T03:00:00+00:00"
+}

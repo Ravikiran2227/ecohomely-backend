@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "active": true,
+      "id": "wterr-79cdc700521149fe80d75ef5f6f02fb1",
+      "territory_active": true,
+      "territory_code": "IND",
+      "territory_id": "terr-e2e",
+      "territory_name": "Indiranagar",
+      "updated_at": "2030-01-01T12:00:00+00:00",
+      "worker_id": "w-e2e"
+    }
+  ]
+}

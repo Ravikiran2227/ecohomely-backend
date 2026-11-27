@@ -1,0 +1,18 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "created_at": "2030-01-11T04:00:00+00:00",
+      "id": 3,
+      "job_id": "job-9d4060c356a94b4cb9eb80903de93690",
+      "offer_id": "offer-41ec4ac86f4d41919156b9c8cb4b2b32",
+      "outcome": "offered",
+      "reason": null,
+      "run_id": "run-f0e8e01c527241aa8ad702634c15ea38",
+      "worker_id": "w-e2e"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 1
+}

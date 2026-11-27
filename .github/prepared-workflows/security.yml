@@ -1,0 +1,78 @@
+# M9c.3.3: Backend security scanning — PREPARED, NOT ACTIVE.
+#
+# GitHub only runs workflows in .github/workflows/. This file is kept here so
+# publishing the repository does not activate it. To activate (Owner
+# decision, after publication): `git mv .github/prepared-workflows/security.yml
+# .github/workflows/security.yml`. See docs/m9c3_3_security_scanning.md.
+#
+# - Secrets (Gitleaks, working tree + full history), Python dependencies
+#   (pip-audit on constraints.txt) and the container image (Trivy: OS and
+#   Python packages, secrets in layers). New or unapproved findings fail.
+# - Scanners are the official release binaries, verified against pinned
+#   SHA-256 values before use (scripts/security/install_tools.sh). No
+#   third-party scanner actions; the three actions used are pinned to commits.
+# - Least privilege: read-only token, not persisted; no secrets; no push, no
+#   registry login, no deployment. Reports are redacted and kept 14 days.
+name: backend-security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"   # weekly: new advisories appear without code changes
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backend-security-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  scan:
+    name: secrets, dependencies and image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0          # the secret scan covers the full history
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12.4"
+      - name: Install pinned scanners (checksum-verified)
+        timeout-minutes: 10
+        run: bash scripts/security/install_tools.sh "$RUNNER_TEMP/security-tools" gitleaks trivy pip-audit
+      - name: Scanner self-test (bypass resistance, redaction, policy validation)
+        timeout-minutes: 5
+        run: python scripts/security/security_scan.py --tools-dir "$RUNNER_TEMP/security-tools" --self-test
+      - name: Build the image (local only, never pushed)
+        timeout-minutes: 15
+        run: docker build --pull -t ecohomely-api:security .
+      - name: Security scan
+        timeout-minutes: 30
+        run: >-
+          python scripts/security/security_scan.py
+          --tools-dir "$RUNNER_TEMP/security-tools"
+          --reports-dir "$RUNNER_TEMP/security-reports"
+          --image ecohomely-api:security
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        timeout-minutes: 1
+        run: head -c 60000 "$RUNNER_TEMP/security-reports/SECURITY_REPORT.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload redacted reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backend-security-reports
+          path: ${{ runner.temp }}/security-reports/
+          retention-days: 14
+          if-no-files-found: warn

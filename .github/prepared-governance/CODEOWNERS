@@ -1,0 +1,52 @@
+# M9c.3.4: Backend code owners — PREPARED, NOT ACTIVE.
+#
+# GitHub reads CODEOWNERS only from .github/, the repository root or docs/.
+# Before activation (checklist step 7, docs/m9c3_4_repository_governance.md):
+#   1. Replace EVERY role placeholder below with a real GitHub username
+#      (@user) or team (@org/team) that has write access. Never guess one.
+#        <OWNER>            product owner and maintainer
+#        <SECURITY_OWNER>   reviews dependency, CI and security changes
+#        <RELEASE_OWNER>    owns Docker and deployment configuration
+#        <DB_OWNER>         reviews Alembic migrations
+#      Several roles may map to the same account.
+#   2. Confirm no "<" placeholder is left, then
+#      git mv .github/prepared-governance/CODEOWNERS .github/CODEOWNERS
+#   3. Check the CODEOWNERS errors view on GitHub shows no invalid line.
+#      An invalid owner is skipped SILENTLY: code-owner review would then not
+#      be enforced for that path.
+#
+# Rules: the LAST matching pattern wins. When a line lists several owners,
+# an approval from ANY ONE of them satisfies code-owner review.
+
+# Default: application, tests and everything not listed below.
+*                                         <OWNER>
+/app/                                     <OWNER>
+/tests/                                   <OWNER>
+
+# Alembic migrations.
+/alembic/                                 <DB_OWNER>
+/alembic.ini                              <DB_OWNER>
+
+# Dependencies.
+/requirements.txt                         <OWNER> <SECURITY_OWNER>
+/requirements-dev.txt                     <OWNER> <SECURITY_OWNER>
+/constraints.txt                          <OWNER> <SECURITY_OWNER>
+
+# Docker and deployment configuration.
+/Dockerfile                               <RELEASE_OWNER>
+/.dockerignore                            <RELEASE_OWNER>
+/deploy/                                  <RELEASE_OWNER>
+/docs/staging_runbook.md                  <RELEASE_OWNER>
+
+# CI and security configuration (this file included once it is in .github/).
+/.github/                                 <OWNER> <SECURITY_OWNER>
+/scripts/ci/                              <OWNER> <SECURITY_OWNER>
+/scripts/security/                        <OWNER> <SECURITY_OWNER>
+/security/                                <OWNER> <SECURITY_OWNER>
+/SECURITY.md                              <OWNER> <SECURITY_OWNER>
+/.env.example                             <OWNER> <SECURITY_OWNER>
+/.gitignore                               <OWNER> <SECURITY_OWNER>
+/docs/m9c3_2_backend_ci.md                <OWNER> <SECURITY_OWNER>
+/docs/m9c3_3_security_scanning.md         <OWNER> <SECURITY_OWNER>
+/docs/m9c3_3_dependency_remediation_task.md  <OWNER> <SECURITY_OWNER>
+/docs/m9c3_4_repository_governance.md     <OWNER> <SECURITY_OWNER>

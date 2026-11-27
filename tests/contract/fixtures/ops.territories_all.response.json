@@ -1,0 +1,108 @@
+{
+  "items": [
+    {
+      "active": false,
+      "missing_services": [
+        "cleaning",
+        "electrical",
+        "ac servicing",
+        "plumbing"
+      ],
+      "service_count": 0,
+      "services": [],
+      "territory_code": "CLOSED",
+      "territory_id": "terr-contract-closed",
+      "territory_name": "Closed Area",
+      "worker_count": 0,
+      "workers": [],
+      "workforce": {
+        "employee": {
+          "missing_services": [
+            "cleaning",
+            "electrical",
+            "ac servicing",
+            "plumbing"
+          ],
+          "service_count": 0,
+          "services": [],
+          "worker_count": 0,
+          "workers": []
+        },
+        "vendor_worker": {
+          "missing_services": [
+            "cleaning",
+            "electrical",
+            "ac servicing",
+            "plumbing"
+          ],
+          "service_count": 0,
+          "services": [],
+          "worker_count": 0,
+          "workers": []
+        }
+      },
+      "workforce_coverage": {
+        "ac servicing": "neither",
+        "cleaning": "neither",
+        "electrical": "neither",
+        "plumbing": "neither"
+      }
+    },
+    {
+      "active": true,
+      "missing_services": [
+        "electrical",
+        "ac servicing",
+        "plumbing"
+      ],
+      "service_count": 1,
+      "services": [
+        "cleaning"
+      ],
+      "territory_code": "IND",
+      "territory_id": "terr-e2e",
+      "territory_name": "Indiranagar",
+      "worker_count": 2,
+      "workers": [
+        "w-e2e",
+        "w-other"
+      ],
+      "workforce": {
+        "employee": {
+          "missing_services": [
+            "electrical",
+            "ac servicing",
+            "plumbing"
+          ],
+          "service_count": 1,
+          "services": [
+            "cleaning"
+          ],
+          "worker_count": 2,
+          "workers": [
+            "w-e2e",
+            "w-other"
+          ]
+        },
+        "vendor_worker": {
+          "missing_services": [
+            "cleaning",
+            "electrical",
+            "ac servicing",
+            "plumbing"
+          ],
+          "service_count": 0,
+          "services": [],
+          "worker_count": 0,
+          "workers": []
+        }
+      },
+      "workforce_coverage": {
+        "ac servicing": "neither",
+        "cleaning": "employee_only",
+        "electrical": "neither",
+        "plumbing": "neither"
+      }
+    }
+  ]
+}

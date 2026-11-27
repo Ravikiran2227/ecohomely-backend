@@ -1,0 +1,20 @@
+{
+  "due": false,
+  "expirable": false,
+  "expires_at": "2030-01-02T05:00:00+00:00",
+  "id": "offer-6e55f2f5339a498cbbc2ad0f8915a98d",
+  "job_assigned_worker_id": null,
+  "job_id": "job-0de8acd223ad4622abe859751c427b0f",
+  "job_status": "offered",
+  "job_summary": null,
+  "offered_at": "2030-01-02T04:30:00+00:00",
+  "priority": "normal",
+  "rejectable": true,
+  "rejection_reason": null,
+  "response_at": null,
+  "status": "pending",
+  "worker_active": true,
+  "worker_id": "w-e2e",
+  "worker_name": "Ravi w-e2e",
+  "worker_workforce_type": "employee"
+}

@@ -1,0 +1,15 @@
+{
+  "assessment_ready_at": null,
+  "assessment_required": true,
+  "assigned_at": "2030-01-03T04:30:00+00:00",
+  "completed_at": null,
+  "course_id": "course-chemical-safety",
+  "id": "training-d34efcd304de4b02a891537acc4a428b",
+  "latest_assessment": null,
+  "progress_percent": 0,
+  "service_id": "cleaning",
+  "started_at": null,
+  "status": "not_started",
+  "updated_at": "2030-01-03T04:30:00+00:00",
+  "worker_id": "w-e2e"
+}

@@ -1,0 +1,31 @@
+{
+  "booking_policy": {
+    "max_duration_minutes": 480,
+    "max_horizon_minutes": 43200,
+    "min_duration_minutes": 30,
+    "min_lead_minutes": 60,
+    "same_local_date": true,
+    "service_timezone": {
+      "name": "IST",
+      "utc_offset_minutes": 330
+    }
+  },
+  "services": [
+    {
+      "id": "cleaning",
+      "name": "Cleaning"
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical"
+    },
+    {
+      "id": "ac servicing",
+      "name": "AC Servicing"
+    },
+    {
+      "id": "plumbing",
+      "name": "Plumbing"
+    }
+  ]
+}

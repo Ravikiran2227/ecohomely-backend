@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "current_status": "completed"
+    },
+    "message": "This job is not awaiting customer confirmation."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "active": true,
+      "availability_status": "available",
+      "id": "w-e2e",
+      "identity_linked": false,
+      "name": "Ravi w-e2e",
+      "service_category": "Cleaning",
+      "workforce_type": "employee"
+    },
+    {
+      "active": true,
+      "availability_status": "available",
+      "id": "w-other",
+      "identity_linked": false,
+      "name": "Ravi w-other",
+      "service_category": "Cleaning",
+      "workforce_type": "employee"
+    }
+  ],
+  "limit": 5,
+  "offset": 0,
+  "total": 2
+}

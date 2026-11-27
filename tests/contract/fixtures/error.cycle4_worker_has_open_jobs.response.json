@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "job_ids": [
+        "job-59b499c18c3440d3b3d0439247a542cf"
+      ],
+      "reason": "worker_has_open_jobs"
+    },
+    "message": "Reassign this worker's open jobs before deactivating."
+  }
+}

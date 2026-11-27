@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "instantSchedulerEnabled": { "value": "false" },
+    "containerAppsEnvironmentId": { "value": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.App/managedEnvironments/<environment>" },
+    "userAssignedIdentityId": { "value": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<identity>" },
+    "registryServer": { "value": "<registry>.azurecr.io" },
+    "image": { "value": "<registry>.azurecr.io/ecohomely-api@sha256:<digest-of-the-api-image>" },
+    "settings": {
+      "value": [
+        { "name": "APP_ENV", "value": "<same as the API>" },
+        { "name": "LOG_LEVEL", "value": "INFO" },
+        { "name": "INSTANT_AUTO_DISPATCH_ENABLED", "value": "<same as the API>" },
+        { "name": "INSTANT_NOTIFICATIONS_ENABLED", "value": "<same as the API>" },
+        { "name": "INSTANT_ALERT_ESCALATION_ENABLED", "value": "<same as the API>" },
+        { "name": "NOTIFICATION_PROVIDER", "value": "<same as the API>" }
+      ]
+    },
+    "keyVaultSecrets": {
+      "value": [
+        { "env": "DATABASE_URL", "secret": "database-url", "keyVaultUrl": "https://<vault>.vault.azure.net/secrets/database-url" }
+      ]
+    },
+    "fcmCredentialsKeyVaultUrl": { "value": "" }
+  }
+}

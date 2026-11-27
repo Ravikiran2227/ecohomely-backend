@@ -1,0 +1,13 @@
+{
+  "blocked_reason": "already_cancelled",
+  "booking_id": "job-557e3a8aa7294069a836de2f4565c358",
+  "cancellable": false,
+  "currency": "INR",
+  "fee_active": false,
+  "fee_minor": 0,
+  "free_until": "2030-01-11T02:30:00+00:00",
+  "late": false,
+  "paid_minor": 0,
+  "policy_version": 1,
+  "refund_minor": 0
+}

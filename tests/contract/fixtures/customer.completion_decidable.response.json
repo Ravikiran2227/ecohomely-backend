@@ -1,0 +1,39 @@
+{
+  "confirmation": {
+    "can_decide": true,
+    "decided_at": null,
+    "reason": null,
+    "requested_at": "2030-01-03T06:10:00+00:00",
+    "status": "pending"
+  },
+  "evidence": {
+    "checklist": [
+      {
+        "completed": true,
+        "title": "Dust all surfaces"
+      },
+      {
+        "completed": true,
+        "title": "Mop all floors"
+      },
+      {
+        "completed": true,
+        "title": "Clean bathroom fixtures"
+      },
+      {
+        "completed": true,
+        "title": "Empty trash bins"
+      },
+      {
+        "completed": true,
+        "title": "Wipe down kitchen counters"
+      }
+    ],
+    "counts": {
+      "after": 1,
+      "before": 1,
+      "other": 0
+    },
+    "submitted_at": "2030-01-03T06:10:00+00:00"
+  }
+}

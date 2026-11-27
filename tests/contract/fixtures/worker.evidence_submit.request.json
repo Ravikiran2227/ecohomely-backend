@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "captured_at": "2030-01-03T04:31:00Z",
+      "reference": "mock://before-1",
+      "type": "before"
+    },
+    {
+      "note": "Kitchen done.",
+      "reference": "mock://after-1",
+      "type": "after"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "code": "booking_created",
+      "description": "Awaiting your payment.",
+      "label": "Booking created",
+      "occurred_at": "2030-01-10T03:00:00+00:00"
+    },
+    {
+      "code": "payment_received",
+      "description": null,
+      "label": "Payment received",
+      "occurred_at": "2030-01-10T03:00:00+00:00"
+    }
+  ]
+}

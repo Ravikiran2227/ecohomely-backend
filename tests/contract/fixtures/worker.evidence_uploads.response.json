@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "content_type": "image/jpeg",
+      "expires_at": "2030-01-03T05:30:00+00:00",
+      "height_px": 480,
+      "id": "eup-acb64640c94b45128fcbc3816f34e2e4",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "rejected_reason": null,
+      "size_bytes": 2086,
+      "status": "verified",
+      "submitted": false,
+      "type": "after",
+      "width_px": 640
+    },
+    {
+      "content_type": "image/jpeg",
+      "expires_at": "2030-01-03T05:30:00+00:00",
+      "height_px": 480,
+      "id": "eup-c6576dadbe02488182b7a6935275dbcc",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "rejected_reason": null,
+      "size_bytes": 2086,
+      "status": "verified",
+      "submitted": false,
+      "type": "before",
+      "width_px": 640
+    },
+    {
+      "content_type": null,
+      "expires_at": "2030-01-03T05:30:00+00:00",
+      "height_px": null,
+      "id": "eup-d2b36918e64b4fa991c4bd4dfeceeb16",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "rejected_reason": null,
+      "size_bytes": null,
+      "status": "pending",
+      "submitted": false,
+      "type": "other",
+      "width_px": null
+    },
+    {
+      "content_type": null,
+      "expires_at": "2030-01-03T05:30:00+00:00",
+      "height_px": null,
+      "id": "eup-e83fbaaf35ef407ebd294e72823fa1f6",
+      "job_id": "job-f91e3df12dab40268bf0ddda43c2ddce",
+      "rejected_reason": "image_too_small",
+      "size_bytes": null,
+      "status": "rejected",
+      "submitted": false,
+      "type": "after",
+      "width_px": null
+    }
+  ]
+}

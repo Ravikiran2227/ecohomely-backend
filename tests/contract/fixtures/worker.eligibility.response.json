@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "qualification_status": "approved",
+      "reason": "Active skill and approved qualification on file.",
+      "service_id": "cleaning",
+      "service_name": "Cleaning",
+      "skill_level": "basic",
+      "status": "eligible",
+      "worker_id": "w-e2e"
+    },
+    {
+      "qualification_status": null,
+      "reason": "No Electrical skill on file.",
+      "service_id": "electrical",
+      "service_name": "Electrical",
+      "skill_level": null,
+      "status": "not_eligible",
+      "worker_id": "w-e2e"
+    },
+    {
+      "qualification_status": null,
+      "reason": "No AC Servicing skill on file.",
+      "service_id": "ac servicing",
+      "service_name": "AC Servicing",
+      "skill_level": null,
+      "status": "not_eligible",
+      "worker_id": "w-e2e"
+    },
+    {
+      "qualification_status": null,
+      "reason": "No Plumbing skill on file.",
+      "service_id": "plumbing",
+      "service_name": "Plumbing",
+      "skill_level": null,
+      "status": "not_eligible",
+      "worker_id": "w-e2e"
+    }
+  ]
+}

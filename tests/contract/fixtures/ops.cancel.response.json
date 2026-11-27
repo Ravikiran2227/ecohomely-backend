@@ -1,0 +1,32 @@
+{
+  "address": "1 Test Street",
+  "area": "Indiranagar",
+  "assigned_worker_id": null,
+  "assigned_workforce_type": null,
+  "cancellation": {
+    "cancelled_at": "2030-01-10T03:15:00+00:00",
+    "cancelled_by": "operations",
+    "fee_minor": 0,
+    "reason": "no_professional_available"
+  },
+  "created_at": "2030-01-10T03:15:00+00:00",
+  "customer_first_name": null,
+  "customer_name": "E2E Customer",
+  "estimated_duration_minutes": 120,
+  "fee_minor": null,
+  "follow_up_job_ids": [],
+  "id": "job-b8c60b74777e41ea81ff5934c40526d9",
+  "instructions": "Ring twice.",
+  "latitude": 12.9716,
+  "longitude": 77.5946,
+  "package_name": "Deep Home Cleaning",
+  "payment_state": null,
+  "priority": "normal",
+  "re_clean_issue_id": null,
+  "re_clean_of_job_id": null,
+  "scheduled_at": "2030-01-11T04:30:00+00:00",
+  "service_category": "Cleaning",
+  "status": "cancelled",
+  "territory_id": "terr-e2e",
+  "updated_at": "2030-01-10T03:15:00+00:00"
+}

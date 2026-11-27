@@ -1,0 +1,44 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "amount_minor": 58941,
+      "attempts": [
+        {
+          "created_at": "2030-01-10T03:00:00+00:00",
+          "error_code": null,
+          "id": 1,
+          "outcome": "signature_invalid",
+          "provider_payment_id": "pay_contract_1",
+          "signature_verified": false,
+          "source": "client"
+        },
+        {
+          "created_at": "2030-01-10T03:00:00+00:00",
+          "error_code": null,
+          "id": 2,
+          "outcome": "captured",
+          "provider_payment_id": "pay_contract_1",
+          "signature_verified": true,
+          "source": "client"
+        }
+      ],
+      "captured_at": "2030-01-10T03:00:00+00:00",
+      "created_at": "2030-01-10T03:00:00+00:00",
+      "currency": "INR",
+      "id": "pay-49cff1def6bd451da418371181c36941",
+      "job_id": "job-557e3a8aa7294069a836de2f4565c358",
+      "provider": "mock",
+      "provider_order_id": "order_mock_01ddcf1f7a6897",
+      "provider_payment_id": "pay_contract_1",
+      "refundable_minor": 58941,
+      "refunded_minor": 0,
+      "refunds": [],
+      "status": "captured",
+      "updated_at": "2030-01-10T03:00:00+00:00"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 1
+}

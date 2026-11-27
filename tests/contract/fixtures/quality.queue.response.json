@@ -1,0 +1,33 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "job": {
+        "area": "Indiranagar",
+        "assigned_worker_id": "w-e2e",
+        "assigned_worker_name": "Ravi w-e2e",
+        "estimated_duration_minutes": 120,
+        "id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+        "package_name": "Deep Home Cleaning",
+        "re_clean_of_job_id": null,
+        "scheduled_at": "2030-01-03T04:30:00+00:00",
+        "service_category": "Cleaning",
+        "status": "quality_review",
+        "updated_at": "2030-01-03T06:10:00+00:00"
+      },
+      "review": {
+        "created_at": "2030-01-03T06:10:00+00:00",
+        "id": "qrev-eac0f7d0e74f409ba81d5b0c927e0ae6",
+        "issue_id": null,
+        "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+        "note": null,
+        "reviewed_at": null,
+        "reviewer_id": null,
+        "status": "pending"
+      }
+    }
+  ],
+  "limit": 25,
+  "offset": 0,
+  "total": 1
+}

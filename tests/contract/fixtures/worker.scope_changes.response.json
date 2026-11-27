@@ -1,0 +1,24 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "change_type": "additional_service",
+      "created_at": "2030-01-03T04:30:00+00:00",
+      "decided_at": "2030-01-03T04:30:00+00:00",
+      "decision_reason": "Not part of this booking; book it separately.",
+      "description": "The customer asked for the balcony too.",
+      "id": "scc-dbd0f4e0be7447ea90bd1afb74e24142",
+      "job_id": "job-5990e4dc85e9425897b6ffe98b6d587f",
+      "original_scope": "Deep Home Cleaning",
+      "priority": "medium",
+      "requested_quantity": 1,
+      "requested_scope": "Clean the balcony.",
+      "status": "rejected",
+      "title": "Balcony cleaning",
+      "updated_at": "2030-01-03T04:30:00+00:00"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 1
+}

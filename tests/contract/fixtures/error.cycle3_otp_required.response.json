@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "purpose": "start",
+      "reason": "otp_required"
+    },
+    "message": "Enter the customer's start code first."
+  }
+}

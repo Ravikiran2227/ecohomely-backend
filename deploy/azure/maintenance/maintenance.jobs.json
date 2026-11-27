@@ -1,0 +1,202 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Instant Cycle 5 / D7: the maintenance tasks stay SEPARATE scheduled Container Apps jobs, NOT part of the scheduler process. Values from docs/phase2_7_maintenance_operations.md (cleanup-raw, integrity-check) and docs/instant_cycle2_batch_a_contract.md (expire-unpaid). Every job: parallelism 1, completion count 1, retry 0 (the next scheduled run is the retry), replicaTimeout above its time budget + the 10 min lease margin. PREPARED ONLY: nothing has been deployed; see deploy/azure/README_scheduler.md."
+  },
+  "parameters": {
+    "deployEvidenceJobs": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": { "description": "cleanup-raw (hourly) and integrity-check (daily). Only once evidence storage is provisioned." }
+    },
+    "deployExpireUnpaid": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": { "description": "expire-unpaid. Only together with INSTANT_PAYMENTS_ENABLED=true (it exits 2 while payments are off). Cadence: every minute (expireUnpaidCron, Owner-confirmed)." }
+    },
+    "expireUnpaidCron": {
+      "type": "string",
+      "defaultValue": "* * * * *",
+      "metadata": { "description": "Every minute (Owner-confirmed 2026-11-12). Overlapping minutes are safe: the run holds a lease, and with --in-progress-skip-ok a run that finds another run still inside its budget exits 0 (lock_state in_progress), while an overdue lease (crashed or stuck holder) exits 3 and shows as a failed execution." }
+    },
+    "namePrefix": {
+      "type": "string",
+      "defaultValue": "job-ecohomely"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "containerAppsEnvironmentId": {
+      "type": "string"
+    },
+    "userAssignedIdentityId": {
+      "type": "string"
+    },
+    "registryServer": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string",
+      "metadata": { "description": "The SAME backend image and digest as the API and the scheduler." }
+    },
+    "settings": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": { "description": "Non-secret settings, [{name, value}], identical to the API's. Never a secret value." }
+    },
+    "keyVaultSecrets": {
+      "type": "array",
+      "minLength": 1,
+      "metadata": { "description": "Secrets as Key Vault references, [{env, secret, keyVaultUrl}] (DATABASE_URL at least; RAZORPAY_* for expire-unpaid)." }
+    }
+  },
+  "variables": {
+    "copy": [
+      {
+        "name": "kvSecrets",
+        "count": "[length(parameters('keyVaultSecrets'))]",
+        "input": {
+          "name": "[parameters('keyVaultSecrets')[copyIndex('kvSecrets')].secret]",
+          "keyVaultUrl": "[parameters('keyVaultSecrets')[copyIndex('kvSecrets')].keyVaultUrl]",
+          "identity": "[parameters('userAssignedIdentityId')]"
+        }
+      },
+      {
+        "name": "kvEnv",
+        "count": "[length(parameters('keyVaultSecrets'))]",
+        "input": {
+          "name": "[parameters('keyVaultSecrets')[copyIndex('kvEnv')].env]",
+          "secretRef": "[parameters('keyVaultSecrets')[copyIndex('kvEnv')].secret]"
+        }
+      }
+    ],
+    "env": "[concat(parameters('settings'), variables('kvEnv'))]",
+    "registries": [
+      {
+        "server": "[parameters('registryServer')]",
+        "identity": "[parameters('userAssignedIdentityId')]"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "condition": "[parameters('deployEvidenceJobs')]",
+      "type": "Microsoft.App/jobs",
+      "apiVersion": "2024-03-01",
+      "name": "[concat(parameters('namePrefix'), '-evidence-cleanup-raw')]",
+      "location": "[parameters('location')]",
+      "tags": { "app": "ecohomely", "component": "evidence-cleanup-raw", "decision": "instant-cycle5-d7" },
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": { "[parameters('userAssignedIdentityId')]": {} }
+      },
+      "properties": {
+        "environmentId": "[parameters('containerAppsEnvironmentId')]",
+        "configuration": {
+          "triggerType": "Schedule",
+          "scheduleTriggerConfig": {
+            "cronExpression": "0 * * * *",
+            "parallelism": 1,
+            "replicaCompletionCount": 1
+          },
+          "replicaTimeout": 1800,
+          "replicaRetryLimit": 0,
+          "registries": "[variables('registries')]",
+          "secrets": "[variables('kvSecrets')]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "cleanup-raw",
+              "image": "[parameters('image')]",
+              "command": ["python", "-m", "app.evidence.ops"],
+              "args": ["cleanup-raw", "--confirm", "--batch", "500", "--max-minutes", "15"],
+              "resources": { "cpu": "[json('0.25')]", "memory": "0.5Gi" },
+              "env": "[variables('env')]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "condition": "[parameters('deployEvidenceJobs')]",
+      "type": "Microsoft.App/jobs",
+      "apiVersion": "2024-03-01",
+      "name": "[concat(parameters('namePrefix'), '-evidence-integrity-check')]",
+      "location": "[parameters('location')]",
+      "tags": { "app": "ecohomely", "component": "evidence-integrity-check", "decision": "instant-cycle5-d7" },
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": { "[parameters('userAssignedIdentityId')]": {} }
+      },
+      "properties": {
+        "environmentId": "[parameters('containerAppsEnvironmentId')]",
+        "configuration": {
+          "triggerType": "Schedule",
+          "scheduleTriggerConfig": {
+            "cronExpression": "30 21 * * *",
+            "parallelism": 1,
+            "replicaCompletionCount": 1
+          },
+          "replicaTimeout": 3600,
+          "replicaRetryLimit": 0,
+          "registries": "[variables('registries')]",
+          "secrets": "[variables('kvSecrets')]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "integrity-check",
+              "image": "[parameters('image')]",
+              "command": ["python", "-m", "app.evidence.ops"],
+              "args": ["integrity-check", "--resume", "--limit", "5000", "--max-minutes", "30"],
+              "resources": { "cpu": "[json('0.25')]", "memory": "0.5Gi" },
+              "env": "[variables('env')]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "condition": "[parameters('deployExpireUnpaid')]",
+      "type": "Microsoft.App/jobs",
+      "apiVersion": "2024-03-01",
+      "name": "[concat(parameters('namePrefix'), '-payments-expire-unpaid')]",
+      "location": "[parameters('location')]",
+      "tags": { "app": "ecohomely", "component": "payments-expire-unpaid", "decision": "instant-cycle5-d7" },
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": { "[parameters('userAssignedIdentityId')]": {} }
+      },
+      "properties": {
+        "environmentId": "[parameters('containerAppsEnvironmentId')]",
+        "configuration": {
+          "triggerType": "Schedule",
+          "scheduleTriggerConfig": {
+            "cronExpression": "[parameters('expireUnpaidCron')]",
+            "parallelism": 1,
+            "replicaCompletionCount": 1
+          },
+          "replicaTimeout": 900,
+          "replicaRetryLimit": 0,
+          "registries": "[variables('registries')]",
+          "secrets": "[variables('kvSecrets')]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "expire-unpaid",
+              "image": "[parameters('image')]",
+              "command": ["python", "-m", "app.payments.ops"],
+              "args": ["expire-unpaid", "--batch", "200", "--max-minutes", "5", "--in-progress-skip-ok"],
+              "resources": { "cpu": "[json('0.25')]", "memory": "0.5Gi" },
+              "env": "[variables('env')]"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

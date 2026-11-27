@@ -1,0 +1,32 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "address": "1 Test Street",
+      "area": "Indiranagar",
+      "created_at": "2030-01-01T12:00:00+00:00",
+      "estimated_duration_minutes": 120,
+      "follow_up_id": null,
+      "follow_up_of": null,
+      "id": "job-6ff04b0614214d369b934683be2fa112",
+      "package_name": "Deep Home Cleaning",
+      "professional": {
+        "first_name": "Ravi",
+        "photo_url": null,
+        "service_category": "Cleaning",
+        "verified": false
+      },
+      "reference": "EH-BE2FA112",
+      "scheduled_at": "2030-01-03T04:30:00+00:00",
+      "service_category": "Cleaning",
+      "stage": {
+        "code": "completed",
+        "description": "Your service is complete.",
+        "label": "Completed"
+      }
+    }
+  ],
+  "limit": 20,
+  "offset": 0,
+  "total": 1
+}

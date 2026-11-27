@@ -1,0 +1,153 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Instant Cycle 5 / D7 (Owner-approved 2026-11-12): the ONE Instant scheduler process (python -m app.scheduler run) as an Azure Container App. One replica (min 1, max 1), no ingress, existing intervals (no SCHEDULER_* override), crash lease unchanged (15 min: 5 min task budget + 10 min LEASE_MARGIN, app/scheduler/runner.py). Evidence and payment maintenance stay separate scheduled jobs (deploy/azure/maintenance/maintenance.jobs.json). PREPARED ONLY: nothing has been deployed; see deploy/azure/README_scheduler.md."
+  },
+  "parameters": {
+    "instantSchedulerEnabled": {
+      "type": "string",
+      "defaultValue": "false",
+      "allowedValues": ["false", "true"],
+      "metadata": {
+        "description": "The ONLY switch for the scheduler (INSTANT_SCHEDULER_ENABLED). 'false' (default) creates nothing. 'true' creates the app, and the template itself sets INSTANT_SCHEDULER_ENABLED=true in the container, after removing any entry of that name (in any letter case; settings are read case-insensitively) from settings and keyVaultSecrets. So a deployed scheduler can never start with the flag off: it would exit 2 and restart in a loop. Redeploying with 'false' does NOT remove an app that already exists (incremental deployment); to stop the scheduler, delete the app (README_scheduler.md)."
+      }
+    },
+    "name": {
+      "type": "string",
+      "defaultValue": "ca-ecohomely-scheduler",
+      "maxLength": 32
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "containerAppsEnvironmentId": {
+      "type": "string",
+      "metadata": { "description": "Resource ID of the existing Container Apps environment (the API's)." }
+    },
+    "userAssignedIdentityId": {
+      "type": "string",
+      "metadata": { "description": "Resource ID of the user-assigned managed identity with Key Vault 'get secret' on the secrets below and AcrPull on the registry." }
+    },
+    "registryServer": {
+      "type": "string",
+      "metadata": { "description": "Container registry login server, e.g. <name>.azurecr.io (pulled with the managed identity; no registry password)." }
+    },
+    "image": {
+      "type": "string",
+      "metadata": { "description": "The SAME backend image and digest as the API (registry/ecohomely-api@sha256:...). The scheduler and the API must run the same code and migration head." }
+    },
+    "settings": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": { "description": "Non-secret settings, [{name, value}], identical to the API's (APP_ENV, LOG_LEVEL, LOG_FORMAT, INSTANT_* flags, NOTIFICATION_PROVIDER, ...). A process with APP_ENV=production refuses an incomplete production configuration, exactly like the API. Never INSTANT_SCHEDULER_ENABLED (set by this template), never SCHEDULER_* (the intervals stay at their defaults), never a secret value." }
+    },
+    "keyVaultSecrets": {
+      "type": "array",
+      "minLength": 1,
+      "metadata": { "description": "Secrets as Key Vault references, [{env, secret, keyVaultUrl}], e.g. {env: DATABASE_URL, secret: database-url, keyVaultUrl: https://<vault>.vault.azure.net/secrets/database-url}. Values never appear in the template or the parameters." }
+    },
+    "fcmCredentialsKeyVaultUrl": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": { "description": "Key Vault secret holding the FCM service-account JSON. When set, it is mounted read-only as a file and FCM_CREDENTIALS_FILE points at it. Leave empty while NOTIFICATION_PROVIDER=mock." }
+    },
+    "cpu": {
+      "type": "string",
+      "defaultValue": "0.25"
+    },
+    "memory": {
+      "type": "string",
+      "defaultValue": "0.5Gi"
+    }
+  },
+  "variables": {
+    "schedulerFlagName": "INSTANT_SCHEDULER_ENABLED",
+    "fcmSecretName": "fcm-service-account",
+    "fcmMountPath": "/mnt/fcm",
+    "fcmFileName": "fcm-service-account.json",
+    "useFcmFile": "[not(empty(parameters('fcmCredentialsKeyVaultUrl')))]",
+    "copy": [
+      {
+        "name": "kvSecrets",
+        "count": "[length(parameters('keyVaultSecrets'))]",
+        "input": {
+          "name": "[parameters('keyVaultSecrets')[copyIndex('kvSecrets')].secret]",
+          "keyVaultUrl": "[parameters('keyVaultSecrets')[copyIndex('kvSecrets')].keyVaultUrl]",
+          "identity": "[parameters('userAssignedIdentityId')]"
+        }
+      },
+      {
+        "name": "kvEnv",
+        "count": "[length(parameters('keyVaultSecrets'))]",
+        "input": {
+          "name": "[parameters('keyVaultSecrets')[copyIndex('kvEnv')].env]",
+          "secretRef": "[parameters('keyVaultSecrets')[copyIndex('kvEnv')].secret]"
+        }
+      }
+    ]
+  },
+  "resources": [
+    {
+      "condition": "[equals(parameters('instantSchedulerEnabled'), 'true')]",
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2024-03-01",
+      "name": "[parameters('name')]",
+      "location": "[parameters('location')]",
+      "tags": {
+        "app": "ecohomely",
+        "component": "instant-scheduler",
+        "decision": "instant-cycle5-d7"
+      },
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[parameters('userAssignedIdentityId')]": {}
+        }
+      },
+      "properties": {
+        "environmentId": "[parameters('containerAppsEnvironmentId')]",
+        "configuration": {
+          "activeRevisionsMode": "Single",
+          "registries": [
+            {
+              "server": "[parameters('registryServer')]",
+              "identity": "[parameters('userAssignedIdentityId')]"
+            }
+          ],
+          "secrets": "[concat(variables('kvSecrets'), if(variables('useFcmFile'), createArray(createObject('name', variables('fcmSecretName'), 'keyVaultUrl', parameters('fcmCredentialsKeyVaultUrl'), 'identity', parameters('userAssignedIdentityId'))), createArray()))]"
+        },
+        "template": {
+          "terminationGracePeriodSeconds": 330,
+          "containers": [
+            {
+              "name": "scheduler",
+              "image": "[parameters('image')]",
+              "command": ["python", "-m", "app.scheduler"],
+              "args": ["run"],
+              "resources": {
+                "cpu": "[json(parameters('cpu'))]",
+                "memory": "[parameters('memory')]"
+              },
+              "env": "[concat(filter(concat(parameters('settings'), variables('kvEnv')), lambda('e', not(equals(toUpper(lambdaVariables('e').name), variables('schedulerFlagName'))))), createArray(createObject('name', variables('schedulerFlagName'), 'value', 'true')), if(variables('useFcmFile'), createArray(createObject('name', 'FCM_CREDENTIALS_FILE', 'value', concat(variables('fcmMountPath'), '/', variables('fcmFileName')))), createArray()))]",
+              "volumeMounts": "[if(variables('useFcmFile'), createArray(createObject('volumeName', 'fcm', 'mountPath', variables('fcmMountPath'))), createArray())]"
+            }
+          ],
+          "volumes": "[if(variables('useFcmFile'), createArray(createObject('name', 'fcm', 'storageType', 'Secret', 'secrets', createArray(createObject('secretRef', variables('fcmSecretName'), 'path', variables('fcmFileName'))))), createArray())]",
+          "scale": {
+            "minReplicas": 1,
+            "maxReplicas": 1,
+            "rules": []
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "deployed": {
+      "type": "bool",
+      "value": "[equals(parameters('instantSchedulerEnabled'), 'true')]"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+# M9c.3.4: Backend Dependabot version updates — PREPARED, NOT ACTIVE.
+#
+# GitHub only reads .github/dependabot.yml. Kept here so that publishing the
+# repository does not start Dependabot. Activation (Owner, after the security
+# workflow is active — activation checklist step 6 in
+# docs/m9c3_4_repository_governance.md):
+#   git mv .github/prepared-governance/dependabot.yml .github/dependabot.yml
+#
+# Policy (M9c.3.4, Owner decisions D4, D5, D6 and D11):
+# - Weekly, Monday 04:00 Asia/Kolkata.
+# - Compatible minor and patch updates are grouped into one PR per ecosystem;
+#   every major update gets its own PR and is reviewed individually.
+# - At most 3 open pip PRs, 1 open Docker PR (one base image) and 2 open
+#   GitHub Actions PRs.
+# - 14-day cooldown: a release is proposed only once it is 14 days old
+#   (NOT VERIFIED until GitHub validates this file on activation).
+# - Nothing is merged automatically: no auto-merge workflow exists, "Allow
+#   auto-merge" stays off, and every PR needs the required checks and review.
+#
+# pip (D4, option B): Dependabot reads requirements.txt and
+# requirements-dev.txt. The exact versions CI and the image install are in
+# constraints.txt, which no requirements file references (it is passed as
+# `-c constraints.txt` on the command line), so Dependabot is NOT expected to
+# discover or update it (NOT VERIFIED). Proposals will therefore mostly be
+# range changes in requirements*.txt. Updates of the installed pins come from
+# the weekly security scan (pip-audit on constraints.txt) and Dependabot
+# alerts, through reviewed remediation PRs. scripts/ci/check_constraints.py
+# fails any PR that leaves requirements*.txt and constraints.txt inconsistent.
+#
+# Docker (D6): only digest refreshes of the pinned python:3.12-slim base. A
+# Python minor or major change (e.g. 3.13) changes the runtime and is ignored
+# here; it is a separate, deliberate decision.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 14
+    groups:
+      pip-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 14
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch

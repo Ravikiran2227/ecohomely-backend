@@ -1,0 +1,69 @@
+{
+  "availability_statuses": [
+    "available",
+    "unavailable",
+    "on_break"
+  ],
+  "courses": [
+    {
+      "id": "course-cleaning-sop",
+      "required": true,
+      "service_id": "cleaning"
+    },
+    {
+      "id": "course-electrical-safety",
+      "required": true,
+      "service_id": "electrical"
+    },
+    {
+      "id": "course-ac-servicing-sop",
+      "required": true,
+      "service_id": "ac servicing"
+    },
+    {
+      "id": "course-chemical-safety",
+      "required": false,
+      "service_id": "cleaning"
+    }
+  ],
+  "max_capacity_limit": 20,
+  "services": [
+    {
+      "id": "cleaning",
+      "name": "Cleaning"
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical"
+    },
+    {
+      "id": "ac servicing",
+      "name": "AC Servicing"
+    },
+    {
+      "id": "plumbing",
+      "name": "Plumbing"
+    }
+  ],
+  "skill_levels": [
+    "basic",
+    "intermediate",
+    "advanced"
+  ],
+  "skill_statuses": [
+    "active",
+    "inactive"
+  ],
+  "training_statuses": [
+    "not_started",
+    "in_progress",
+    "completed",
+    "assessment_required",
+    "approved",
+    "retraining_required"
+  ],
+  "workforce_types": [
+    "employee",
+    "vendor_worker"
+  ]
+}

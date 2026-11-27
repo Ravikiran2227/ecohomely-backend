@@ -1,0 +1,35 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "address": "",
+      "area": "Indiranagar",
+      "assigned_worker_id": "w-e2e",
+      "assigned_workforce_type": "employee",
+      "created_at": "2030-01-01T12:00:00+00:00",
+      "customer_first_name": "E2E",
+      "customer_name": "E2E",
+      "estimated_duration_minutes": 120,
+      "fee_minor": 25000,
+      "id": "job-450bc3cd308545849abfb0c2ddffc973",
+      "instructions": "Ring twice.",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "package_name": "Deep Home Cleaning",
+      "payment_state": {
+        "advance": "none",
+        "balance": "none",
+        "extra": "none"
+      },
+      "priority": "normal",
+      "re_clean_of_job_id": null,
+      "scheduled_at": "2030-01-03T04:30:00+00:00",
+      "service_category": "Cleaning",
+      "status": "completed",
+      "updated_at": "2030-01-03T06:10:00+00:00"
+    }
+  ],
+  "limit": 100,
+  "offset": 0,
+  "view": null
+}

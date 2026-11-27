@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "conflict",
+    "details": {
+      "item_id": "xw-3f964b08ab944a2da50cf48853a76910",
+      "reason": "extra_work_pending"
+    },
+    "message": "Wait for the customer to decide on the current proposal."
+  }
+}

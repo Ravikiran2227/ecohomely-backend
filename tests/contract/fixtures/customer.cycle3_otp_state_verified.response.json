@@ -1,0 +1,25 @@
+{
+  "booking_id": "job-59b499c18c3440d3b3d0439247a542cf",
+  "items": [
+    {
+      "active_expires_at": null,
+      "attempts_remaining": null,
+      "issuable": false,
+      "issues_remaining": 4,
+      "purpose": "start",
+      "required": true,
+      "verified": true,
+      "verified_at": "2030-01-11T04:00:00+00:00"
+    },
+    {
+      "active_expires_at": null,
+      "attempts_remaining": null,
+      "issuable": false,
+      "issues_remaining": 5,
+      "purpose": "completion",
+      "required": true,
+      "verified": false,
+      "verified_at": null
+    }
+  ]
+}
