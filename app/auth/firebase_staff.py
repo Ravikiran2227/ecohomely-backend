@@ -53,7 +53,7 @@ class FirebaseStaffVerifier:
     requires_second_factor = True
 
     def __init__(self, project_id: str, *, allow_emulator: bool, totp_fallback: Any = None,
-                 revocation_credential: Any = None) -> None:
+                 revocation_credential: Any = None, password_only: bool = False) -> None:
         project_id = project_id.strip()
         if not project_id:
             raise ValueError("A Firebase project id is required for staff sign-in.")
@@ -68,6 +68,8 @@ class FirebaseStaffVerifier:
         self.tenant_id = staff_tenant(project_id)
         self._allow_emulator = allow_emulator
         self.totp_fallback = totp_fallback
+        # UAT only; `Settings` refuses it in production and outside the development project.
+        self.password_only = password_only
         self._app = firebase_admin.initialize_app(credential=_VerificationOnlyCredential(),
                                                   options={"projectId": project_id},
                                                   name=f"ecohomely-staff-auth-{uuid4().hex}")
@@ -114,7 +116,7 @@ class FirebaseStaffVerifier:
         if self.totp_fallback is not None and self.totp_fallback.is_session_token(token):
             return self.totp_fallback.verify_session(token, tenant_id=self.tenant_id)
         identity, second_factor = self.first_factor(token)
-        if not second_factor:
+        if not second_factor and not self.password_only:
             raise StaffMfaRequired
         return identity
 

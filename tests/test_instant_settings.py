@@ -32,3 +32,15 @@ def test_saved_price_and_first_booking_discount_reach_the_quote(client: TestClie
     # 60,000 less the 30% first-booking discount, then 18% GST
     assert (body["discount_minor"], body["subtotal_minor"], body["total_minor"]) == (18_000, 42_000, 49_560)
     assert body["advance_minor"] + body["balance_minor"] == body["total_minor"]
+
+
+def test_password_only_staff_sign_in_is_off_by_default_and_only_for_the_development_project() -> None:
+    from tests.conftest import make_settings
+
+    firebase = {"staff_auth_provider": "firebase", "staff_password_only_enabled": True}
+    assert make_settings().staff_password_only_enabled is False
+    assert make_settings(staff_firebase_project_id="ecohomely-dev-4e198", **firebase).staff_password_only_enabled
+    with pytest.raises(ValueError):
+        make_settings(staff_firebase_project_id="some-other-project", **firebase)
+    with pytest.raises(ValueError):
+        make_settings(app_env="production", staff_firebase_project_id="ecohomely-app", **firebase)

@@ -109,6 +109,9 @@ class Settings(BaseSettings):
     # TEST-ONLY fixed-seed verifier of contract D8: only with the local Auth emulator and a `demo-*` project.
     staff_firebase_project_id: str | None = None
     staff_totp_fallback_enabled: bool = False
+    # UAT ONLY (owner, 22 Dec 2026): staff sign in with e-mail and password, no second factor. Off by default; accepted
+    # only outside production and only with the development Firebase project.
+    staff_password_only_enabled: bool = False
     # T2-M3 (handover 10G): production accepts Firebase staff sign-in only when explicitly enabled, with revocation
     # checks on (credentials with Firebase Authentication read access, used lazily), the production project, and
     # Microsoft Entra configured as well (Entra stays accepted for Instant Ops until S2).
@@ -682,6 +685,11 @@ class Settings(BaseSettings):
         if not self.staff_entra_enabled and self.staff_auth_provider == "entra":  # IAM-STF-007: fail closed
             raise ValueError("STAFF_ENTRA_ENABLED=false needs STAFF_AUTH_PROVIDER=firebase (Entra would be the only "
                              "staff sign-in)")
+        if self.staff_password_only_enabled and (
+                self.app_env == "production" or self.staff_auth_provider != "firebase"
+                or not (project == "ecohomely-dev-4e198" or project.startswith("demo-"))):
+            raise ValueError("STAFF_PASSWORD_ONLY_ENABLED is for Firebase staff sign-in on the development project, "
+                             "never production")
         if self.staff_totp_fallback_enabled:
             emulator = (self.firebase_auth_emulator_host or "").strip().lower()
             if self.app_env == "production":

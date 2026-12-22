@@ -526,7 +526,8 @@ def _firebase_staff_verifier(settings: Settings) -> Any:
 
         revocation_credential = firebase_credentials.ApplicationDefault()
     firebase = FirebaseStaffVerifier(settings.staff_firebase_project_id or "", allow_emulator=allow_emulator,
-                                     totp_fallback=fallback, revocation_credential=revocation_credential)
+                                     totp_fallback=fallback, revocation_credential=revocation_credential,
+                                     password_only=settings.staff_password_only_enabled)
     entra = (settings.entra_tenant_id or "").strip(), (settings.entra_api_audience or "").strip(), \
         (settings.entra_required_scope or "").strip()
     if settings.staff_entra_enabled and all(entra):  # IAM-STF-007 (T2-90): STAFF_ENTRA_ENABLED=false -> Firebase only
