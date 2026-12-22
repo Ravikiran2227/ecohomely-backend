@@ -49,7 +49,7 @@ LEGACY: dict[str, Any] = {
     "latitude": 12.9716, "longitude": 77.6070,
 }
 # bathroom-full-deep v1 PROVISIONAL placeholder (price_book.py) at the default 18% GST.
-SUBTOTAL, GST = 99_900, 17_982
+SUBTOTAL, GST = 69_900, 12_582
 TOTAL = SUBTOTAL + GST
 ADVANCE = (TOTAL + 1) // 2  # T-M1b: the order paid at booking is the 50% advance (split rule 50_50_v1)
 BALANCE = TOTAL - ADVANCE

@@ -38,6 +38,7 @@ no deletion command; nothing is deleted or changed."""
 from datetime import timedelta
 from typing import Annotated, Literal
 
+from sqlalchemy.orm import Session
 from fastapi import APIRouter, Body, Request, Response
 from pydantic import BaseModel
 
@@ -65,7 +66,7 @@ from app.eligibility.catalog import SERVICES
 from app.jobs import completion
 from app.jobs.completion_schemas import CustomerDecision
 from app.packages.catalog import PackageVersion, active_packages
-from app.pricing import price_book
+from app.instant_settings import service as instant_settings
 from app.schedule.service import SCHEDULE_TIMEZONE
 from app.workers.dependencies import DbSession
 
@@ -137,9 +138,9 @@ def _minutes(value: timedelta) -> int:
     return int(value.total_seconds() // 60)
 
 
-def _catalog_package(v: PackageVersion, pricing_enabled: bool, gst_rate_bps: int) -> CatalogPackage:
+def _catalog_package(db: Session, v: PackageVersion, pricing_enabled: bool, gst_rate_bps: int) -> CatalogPackage:
     extra: dict[str, PackagePrice] = {}
-    entry = price_book.price_for(v.package_id, v.version) if pricing_enabled else None
+    entry = instant_settings.price_for(db, v.package_id, v.version) if pricing_enabled else None
     if entry is not None:
         extra["price"] = PackagePrice(currency=entry.currency, base_minor=entry.base_minor,
                                       additional_unit_minor=entry.additional_unit_minor,
@@ -150,7 +151,8 @@ def _catalog_package(v: PackageVersion, pricing_enabled: bool, gst_rate_bps: int
 
 
 @router.get("/catalog", response_model=CustomerCatalogResponse, response_model_exclude_unset=True)
-def get_catalog(request: Request, _: CurrentCustomer, launched: LaunchedPackageServices) -> CustomerCatalogResponse:
+def get_catalog(request: Request, _: CurrentCustomer, launched: LaunchedPackageServices,
+                db: DbSession) -> CustomerCatalogResponse:
     """The bookable services and the booking policy, from the backend's own
     catalog and `BookingPolicy`. The four services take the customer's
     `package_name` (Module 54 contract). Phase 8B-1: a launched package
@@ -163,7 +165,7 @@ def get_catalog(request: Request, _: CurrentCustomer, launched: LaunchedPackageS
     extra: dict[str, list[CatalogPackage]] = {}
     if launched:
         extra["packages"] = [
-            _catalog_package(v, settings.instant_pricing_enabled, settings.instant_gst_rate_bps)
+            _catalog_package(db, v, settings.instant_pricing_enabled, settings.instant_gst_rate_bps)
             for service_id in launched for v in active_packages(service_id)
         ]
     return CustomerCatalogResponse(

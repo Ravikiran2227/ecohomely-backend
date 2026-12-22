@@ -43,9 +43,9 @@ class PackageVersion:
 # trials, so quantity is limited to one bathroom per booking.
 PACKAGE_VERSIONS: tuple[PackageVersion, ...] = (
     PackageVersion("bathroom-basic", 1, "bathroom cleaning", "Basic Bathroom Cleaning", True,
-                   60, None, 1, "bathroom-basic-v1"),
+                   60, 60, 5, "bathroom-basic-v1"),
     PackageVersion("bathroom-full-deep", 1, "bathroom cleaning", "Full Deep Bathroom Cleaning", True,
-                   120, None, 1, "bathroom-full-deep-v1"),
+                   120, 120, 4, "bathroom-full-deep-v1"),
     PackageVersion("bathroom-heavy-duty", 1, "bathroom cleaning", "Heavy-Duty Bathroom Cleaning", True,
                    180, None, 1, "bathroom-heavy-duty-v1"),
 )

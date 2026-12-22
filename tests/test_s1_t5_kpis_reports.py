@@ -307,7 +307,7 @@ def test_the_price_book_read_and_text_only_proposals(client: TestClient, db: Dat
     book = client.get(f"{API}/operations/price-book", headers=who("bo1"))
     assert book.status_code == 200
     body = book.json()
-    assert body["version"] == "instant-v1" and body["all_final"] is False
+    assert body["version"] == "instant-v2" and body["all_final"] is False
     assert {i["price_status"] for i in body["items"]} == {"provisional"}
     assert client.get(f"{API}/operations/price-book", headers=who("cs1")).status_code == 403
     url = f"{API}/operations/price-book/proposals"

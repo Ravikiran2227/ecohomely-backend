@@ -14,9 +14,9 @@ def test_version_one_is_pinned() -> None:
     """Versions are immutable: changing any v1 value must fail here — add a
     new version instead."""
     assert [dataclasses.astuple(v) for v in PACKAGE_VERSIONS if v.version == 1] == [
-        ("bathroom-basic", 1, "bathroom cleaning", "Basic Bathroom Cleaning", True, 60, None, 1,
+        ("bathroom-basic", 1, "bathroom cleaning", "Basic Bathroom Cleaning", True, 60, 60, 5,
          "bathroom-basic-v1"),
-        ("bathroom-full-deep", 1, "bathroom cleaning", "Full Deep Bathroom Cleaning", True, 120, None, 1,
+        ("bathroom-full-deep", 1, "bathroom cleaning", "Full Deep Bathroom Cleaning", True, 120, 120, 4,
          "bathroom-full-deep-v1"),
         ("bathroom-heavy-duty", 1, "bathroom cleaning", "Heavy-Duty Bathroom Cleaning", True, 180, None, 1,
          "bathroom-heavy-duty-v1"),

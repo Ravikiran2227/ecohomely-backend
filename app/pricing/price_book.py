@@ -4,7 +4,9 @@ exact package definition it was set for. Money is integer minor units
 (paise) plus an ISO 4217 currency, never a float.
 
 !!! PROVISIONAL PLACEHOLDERS !!!
-Every amount below is a development placeholder, NOT an Owner-approved
+Basic (Rs 499) and Full Deep (Rs 699) per bathroom are the Owner's prices
+(2026-12-22). Heavy-duty is a development placeholder, and the book stays
+"provisional" until the GST rate is confirmed. A placeholder is NOT an approved
 price. They exist only so the Customer App can build and test the price
 display and quote flow. Replace them with the Owner's price book (as
 `status="final"`) before any customer sees a price. `Settings` refuses
@@ -22,7 +24,7 @@ PriceStatus = Literal["provisional", "final"]
 CURRENCY = "INR"
 # Cycle 2: the identity of this price book, frozen on every priced job
 # (`jobs.price_book_version`). Change it whenever any entry changes.
-PRICE_BOOK_VERSION = "instant-v1"
+PRICE_BOOK_VERSION = "instant-v2"
 
 
 @dataclass(frozen=True)
@@ -39,8 +41,8 @@ class PackagePriceEntry:
 
 # PROVISIONAL PLACEHOLDERS — not Owner-approved prices (see the module docstring).
 PRICE_BOOK: tuple[PackagePriceEntry, ...] = (
-    PackagePriceEntry("bathroom-basic", 1, CURRENCY, 49_900, None, "provisional"),
-    PackagePriceEntry("bathroom-full-deep", 1, CURRENCY, 99_900, None, "provisional"),
+    PackagePriceEntry("bathroom-basic", 1, CURRENCY, 49_900, 49_900, "provisional"),
+    PackagePriceEntry("bathroom-full-deep", 1, CURRENCY, 69_900, 69_900, "provisional"),
     PackagePriceEntry("bathroom-heavy-duty", 1, CURRENCY, 149_900, None, "provisional"),
 )
 

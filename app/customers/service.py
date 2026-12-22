@@ -50,6 +50,8 @@ from app.service_area.config import ServiceAreaConfig
 from app.territories.models import ServiceTerritory
 from app.cancellations import policy as cancellation_policy
 from app.payments.provider import PaymentProvider
+from app.instant_settings import service as instant_settings
+from app.instant_settings.discounts import next_booking_discount_minor
 from app.pricing import price_book
 
 
@@ -311,7 +313,7 @@ def create_package_job(db: Session, customer: Customer, key: str, request: dict[
     # S1-T6 (CR-A11h): a scheduled booking uses the Pilot cap of its visit day (422 `pilot_cap_reached` as ASAP).
     service_pincode = _check_pincode_status(db, service_area, normalised, extras, scheduled_at if scheduled else now)
     territory_id = _auto_territory(db, service_area, normalised, auto_territory)
-    price = (price_book.price_for(version.package_id, version.version)
+    price = (instant_settings.price_for(db, version.package_id, version.version)
              if extras.pricing_enabled or extras.payment_provider is not None else None)
     if price is None and extras.payment_provider is not None:
         raise _request_error("package_id", "No price is defined for this package.", "price_unavailable")
@@ -329,7 +331,12 @@ def create_package_job(db: Session, customer: Customer, key: str, request: dict[
         booking_timing="scheduled" if scheduled else "asap",
     )
     if price is not None:
-        _freeze_price(job, price_book.quote(price, quantity, extras.gst_rate_bps))
+        quoted = price_book.quote(price, quantity, extras.gst_rate_bps)
+        if coupon_code is None:  # a booking discount never stacks with a coupon (OPEN: owner to confirm)
+            quoted = instant_settings.discounted(
+                quoted, next_booking_discount_minor(db, customer.id, quoted.subtotal_minor))
+        _freeze_price(job, quoted)
+        job.price_book_version = instant_settings.book_version(db)
     coupon = None
     if coupon_code is not None:
         # Contract 17.2 E-363 (C2): the discount on the total, the split recomputed on the discounted total; the

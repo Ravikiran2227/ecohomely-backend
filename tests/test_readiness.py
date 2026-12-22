@@ -46,7 +46,7 @@ def test_the_expected_schema_is_the_shipped_migration_head() -> None:
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     config.set_main_option("script_location", str(BACKEND_ROOT / "alembic"))
     assert migration_heads() == frozenset(ScriptDirectory.from_config(config).get_heads()) == {
-        "0063_t_departments_5_6"}  # T2 (REVIEW_S1): 0042 -> 0043; T S1-T3 -> 0044; S1-T4 -> 0045; S1-T5 -> 0046; S1-T6 -> 0047; ANL-RM-001 -> 0048; console -> 0049; C1 workspaces -> 0050; C1 parity B -> 0051; FIN-PAY-006 -> 0052; CUS-SUB-001 -> 0053; marketing roles -> 0054; agency register -> 0055; campaigns -> 0056; D13/D14 -> 0057; D13 calendar/leads -> 0058; D14 -> 0059; dynamic content -> 0060; coupons -> 0061; referrals -> 0062; D5/D6 -> 0063
+        "0064_instant_settings"}  # T2 (REVIEW_S1): 0042 -> 0043; T S1-T3 -> 0044; S1-T4 -> 0045; S1-T5 -> 0046; S1-T6 -> 0047; ANL-RM-001 -> 0048; console -> 0049; C1 workspaces -> 0050; C1 parity B -> 0051; FIN-PAY-006 -> 0052; CUS-SUB-001 -> 0053; marketing roles -> 0054; agency register -> 0055; campaigns -> 0056; D13/D14 -> 0057; D13 calendar/leads -> 0058; D14 -> 0059; dynamic content -> 0060; coupons -> 0061; referrals -> 0062; D5/D6 -> 0063
 
 
 def test_ready_when_the_database_is_migrated(tmp_path: Path) -> None:

@@ -159,6 +159,29 @@ def register_unlisted_pincode(db: Session, pincode: str, *, city_id: str, now: d
     return row
 
 
+def add_pincode(db: Session, pincode: str, *, city_id: str, zone: str, area_names: list[str], reason: str,
+                actor: str, now: datetime) -> ServiceAreaPincode:
+    """Staff list a new pincode. It starts `not_served` for both products: serving it is still the two-person status
+    change (`propose_change`). A pincode already stored only because a customer asked for it (zone `unlisted`) gets its
+    zone and area names; its Instant promotion block stays and is lifted by the two-person unblock."""
+    actor, reason = _actor(actor), _reason(reason)
+    row = db.scalar(select(ServiceAreaPincode).where(ServiceAreaPincode.pincode == pincode).with_for_update())
+    if row is not None and row.zone != UNLISTED_ZONE:
+        raise _fail(ErrorCode.CONFLICT, "This pincode is already in the list.", "pincode_exists")
+    if row is None:
+        row = ServiceAreaPincode(pincode=pincode, city_id=city_id, zone=zone,
+                                 regular_status=AreaStatus.NOT_SERVED.value,
+                                 instant_status=AreaStatus.NOT_SERVED.value,
+                                 instant_promotion_blocked=False, area_names=area_names, created_at=now, updated_at=now)
+        db.add(row)
+    else:
+        row.zone, row.area_names, row.updated_at = zone, area_names, now
+    db.flush()
+    _audit(db, AuditEvent.SEEDED, pincode=pincode, actor=actor, now=now, to_status=row.instant_status,
+           reason=f"added_by_staff: {reason}")
+    return row
+
+
 def _load_change(db: Session, change_id: int) -> ServiceAreaStatusChange:
     """The change row, locked. F6 (handover 10F): ONE lock order everywhere in this module: the PINCODE row first,
     then the change row. Propose, suspend and unblock lock the pincode first; this (approve, confirm, reject,

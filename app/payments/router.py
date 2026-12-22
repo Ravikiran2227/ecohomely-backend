@@ -127,6 +127,35 @@ def get_payment(job_id: str, request: Request, customer: SensitiveCustomer, db: 
     return _view(db, job_id, provider, now)
 
 
+class CheckoutSession(BaseModel):
+    provider: str
+    provider_order_id: str
+    payment_session_id: str
+    environment: str
+
+
+@customer_router.get("/payments/{provider_order_id}/session", response_model=CheckoutSession)
+def get_checkout_session(provider_order_id: str, customer: SensitiveCustomer, db: DbSession, provider: Provider,
+                         now: Now) -> CheckoutSession:
+    """Cashfree only: the `payment_session_id` of one of the customer's own orders that still awaits payment (404 for
+    other providers, unknown or another customer's order; 409 when it no longer awaits payment). The session is
+    fetched from Cashfree on each call and never stored."""
+    session_for = getattr(provider, "checkout_session", None)
+    payment = db.scalar(select(Payment).where(Payment.provider_order_id == provider_order_id)) \
+        if session_for is not None else None
+    if payment is None:
+        raise ApiError(ErrorCode.NOT_FOUND, "Not found.")
+    customers.owned_job(db, customer.id, payment.job_id)  # 404 / 403 for another customer's booking
+    if payment.status != PaymentStatus.CREATED.value or service.is_expired(payment, now):
+        raise ApiError(ErrorCode.CONFLICT, "This payment no longer awaits payment.")
+    try:
+        session = session_for(payment.provider_order_id)
+    except service.PaymentProviderError:
+        raise ApiError(ErrorCode.UNAVAILABLE, service.PROVIDER_UNAVAILABLE) from None
+    return CheckoutSession(provider=provider.name, provider_order_id=payment.provider_order_id,
+                           payment_session_id=session, environment=getattr(provider, "environment", ""))
+
+
 @customer_router.post("/jobs/{job_id}/payment/verify", response_model=PaymentVerifyResult)
 def verify_payment(job_id: str, body: Annotated[PaymentVerifyRequest, Body()], customer: SensitiveCustomer,
                    db: DbSession, now: Now, provider: Provider) -> PaymentVerifyResult:
@@ -154,7 +183,9 @@ class WebhookAck(BaseModel):
 @webhook_router.post("/{provider_name}", response_model=WebhookAck)
 async def receive_webhook(provider_name: str, request: Request, provider: Provider, db: DbSession, now: Now,
                           x_razorpay_signature: Annotated[str | None, Header()] = None,
-                          x_razorpay_event_id: Annotated[str | None, Header()] = None) -> WebhookAck:
+                          x_razorpay_event_id: Annotated[str | None, Header()] = None,
+                          x_webhook_signature: Annotated[str | None, Header()] = None,
+                          x_webhook_timestamp: Annotated[str | None, Header()] = None) -> WebhookAck:
     """200 `processed` / `ignored` / `duplicate` (a redelivery). 401 missing
     or invalid signature (nothing recorded) · 404 not the configured
     provider · 422 not a payment event. The body is read raw: the signature
@@ -165,7 +196,11 @@ async def receive_webhook(provider_name: str, request: Request, provider: Provid
     if len(raw) > 256 * 1024:
         raise ApiError(ErrorCode.VALIDATION, "The webhook body is too large.")
     settings = getattr(request.app.state, "settings", None)
-    result = service.handle_webhook(db, provider, raw, x_razorpay_signature, x_razorpay_event_id, now,
+    signature = x_razorpay_signature
+    if provider.name == "cashfree":  # signed over timestamp + body: the provider reads "<timestamp>:<signature>"
+        signature = f"{x_webhook_timestamp}:{x_webhook_signature}" if x_webhook_timestamp and x_webhook_signature \
+            else None
+    result = service.handle_webhook(db, provider, raw, signature, x_razorpay_event_id, now,
                                     settings=settings if (getattr(settings, "subscription_billing_enabled", False)
                                                           or getattr(settings, "tolet_enabled", False)
                                                           or getattr(settings, "regular_online_payment_enabled", False))

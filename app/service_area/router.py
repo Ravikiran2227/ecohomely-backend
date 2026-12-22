@@ -33,6 +33,7 @@ from app.service_area import booking, status
 from app.service_area.status_models import (
     AreaStatus, ChangeKind, ChangeState, Product, ServiceAreaStatusChange,
 )
+from app.service_area.table import CITY_ID
 from app.staff.models import Department
 from app.staff.models import StaffRole as R
 from app.workers.dependencies import DbSession
@@ -193,6 +194,37 @@ class ProposalBody(BaseModel):
     reason_code: Code
     note: Note | None = None
     daily_cap: Annotated[int, Field(ge=1, le=100000)] | None = None  # Pilot only
+
+
+class AddPincodeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Owner decision: Visakhapatnam only (pincodes 530xxx and 531xxx).
+    pincode: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^53[01][0-9]{3}$")]
+    area_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    zone: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+    reason_code: Code
+    note: Note | None = None
+
+
+@operations_router.post("/service-areas", status_code=201)
+def add_pincode(body: AddPincodeBody, key: IdempotencyKey, actor: ProposeActor, db: DbSession, now: Now,
+                response: Response) -> dict[str, Any]:
+    """Lists a new pincode as not served. Going Pilot or Live stays a two-person change (E-34)."""
+    _ensure_own_department(actor, Product.INSTANT.value, unless=frozenset({R.IO, R.BO}))
+
+    def produce() -> tuple[int, Any]:
+        row = _guard(lambda: status.add_pincode(
+            db, body.pincode, city_id=CITY_ID, zone=body.zone, area_names=[body.area_name],
+            reason=_reason(body.reason_code, body.note), actor=actor.subject, now=now))
+        return 201, {"pincode": row.pincode, "zone": row.zone, "area_names": list(row.area_names),
+                     "regular_status": row.regular_status, "instant_status": row.instant_status}
+
+    with _refusals_roll_back(db):
+        code, payload, replayed = run_once(db, scope=f"service_area.add.{body.pincode}", actor=actor.subject, key=key,
+                                           body=body.model_dump(mode="json"), now=now, produce=produce)
+    response.status_code = 200 if replayed else code
+    return payload
 
 
 class SuspendBody(BaseModel):

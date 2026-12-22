@@ -430,9 +430,10 @@ class ValidateBody(BaseModel):
     job_draft: JobDraft
 
 
-def _draft_total(settings: Any, draft: JobDraft) -> tuple[int, str] | None:
+def _draft_total(db: Any, settings: Any, draft: JobDraft) -> tuple[int, str] | None:
     from app.eligibility.service import service_id_for
     from app.packages.catalog import current_version
+    from app.instant_settings import service as instant_settings
     from app.pricing import price_book
 
     if not settings.instant_pricing_enabled:
@@ -443,7 +444,7 @@ def _draft_total(settings: Any, draft: JobDraft) -> tuple[int, str] | None:
         return None
     if draft.quantity > version.maximum_quantity:
         return None
-    entry = price_book.price_for(version.package_id, version.version)
+    entry = instant_settings.price_for(db, version.package_id, version.version)
     if entry is None:
         return None
     return price_book.quote(entry, draft.quantity, settings.instant_gst_rate_bps).total_minor, service_id
@@ -463,7 +464,7 @@ def validate_coupon(body: ValidateBody, customer: CurrentCustomer, db: DbSession
     if recent >= settings.coupon_attempts_per_hour:
         raise _refuse(ErrorCode.RATE_LIMITED, "Too many coupon attempts; try again later.", "rate_limited")
     found = None
-    draft = _draft_total(settings, body.job_draft)
+    draft = _draft_total(db, settings, body.job_draft)
     if draft is not None:
         total, service_id = draft
         found = evaluate(db, customer.id, body.code, total_minor=total, service_id=service_id,

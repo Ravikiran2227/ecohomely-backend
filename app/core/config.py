@@ -17,7 +17,7 @@ LOOPBACK_API_HOSTS = ("127.0.0.1", "localhost", "::1")
 EvidenceStorageProvider = Literal["none", "azure_blob", "local_dev", "gcs"]  # S1-T1: local_dev never in production
 # Stage 4 (owner decision 20 Nov 2026, OD-P3-1/2): production evidence storage is `gcs` only (Azure stays as code).
 AzureStorageCredential = Literal["managed_identity", "azure_cli"]
-PaymentProviderName = Literal["mock", "razorpay"]
+PaymentProviderName = Literal["mock", "razorpay", "cashfree"]
 AZURE_CONTAINER_NAME = re.compile(r"[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])")
 # R1 identity: the Firebase sign-in kinds a Firebase provider can accept.
 FIREBASE_SIGNIN_KINDS = ("phone", "custom")
@@ -228,6 +228,11 @@ class Settings(BaseSettings):
     # F-2 (T-M1a): the explicit Razorpay mode. When set it must agree with the key id prefix
     # (`rzp_test_` / `rzp_live_`), and `live` is refused unless APP_ENV=production.
     razorpay_mode: Literal["test", "live"] | None = None
+    # Cashfree (Instant customer payments). `cashfree` needs CASHFREE_APP_ID and CASHFREE_SECRET_KEY (a secret; the
+    # webhook is signed with the same secret). `sandbox` is the default; `production` is refused unless APP_ENV=production.
+    cashfree_app_id: str | None = None
+    cashfree_secret_key: SecretStr | None = None
+    cashfree_env: Literal["sandbox", "production"] = "sandbox"
     # T-M1a (SVC-ARE-001/002/003): the booking check reads the per-pincode statuses (migration 0028).
     # Off by default: bookings then behave exactly as before. With it on a booking must carry `pincode`.
     service_area_status_enforcement_enabled: bool = False
@@ -839,6 +844,15 @@ class Settings(BaseSettings):
                  if self.razorpay_webhook_secret else None)) if not (value or "").strip()]
             if missing:
                 raise ValueError(f"{', '.join(missing)} required when PAYMENT_PROVIDER=razorpay")
+        elif self.payment_provider == "cashfree":
+            missing = [name for name, value in (
+                ("CASHFREE_APP_ID", self.cashfree_app_id),
+                ("CASHFREE_SECRET_KEY", self.cashfree_secret_key.get_secret_value()
+                 if self.cashfree_secret_key else None)) if not (value or "").strip()]
+            if missing:
+                raise ValueError(f"{', '.join(missing)} required when PAYMENT_PROVIDER=cashfree")
+            if self.cashfree_env == "production" and self.app_env != "production":
+                raise ValueError("CASHFREE_ENV=production is refused unless APP_ENV=production")
         elif self.app_env == "production" and "payment_provider" in self.model_fields_set:
             raise ValueError("PAYMENT_PROVIDER must not be mock when APP_ENV=production")
         return self
@@ -879,8 +893,10 @@ class Settings(BaseSettings):
         if self.instant_payments_enabled and not self.instant_pricing_enabled:
             raise ValueError("INSTANT_PAYMENTS_ENABLED needs INSTANT_PRICING_ENABLED=true (the amount charged is the "
                              "booking's frozen price)")
-        if self.instant_payments_enabled and self.app_env == "production" and self.payment_provider != "razorpay":
-            raise ValueError("INSTANT_PAYMENTS_ENABLED needs PAYMENT_PROVIDER=razorpay when APP_ENV=production")
+        if self.instant_payments_enabled and self.app_env == "production" \
+                and self.payment_provider not in ("razorpay", "cashfree"):
+            raise ValueError("INSTANT_PAYMENTS_ENABLED needs PAYMENT_PROVIDER=razorpay or cashfree when "
+                             "APP_ENV=production")
         return self
 
     @model_validator(mode="after")

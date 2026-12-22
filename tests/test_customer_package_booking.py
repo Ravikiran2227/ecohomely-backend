@@ -122,11 +122,11 @@ def test_flag_on_catalog_lists_bathroom_cleaning_and_its_packages(on: TestClient
     ]
     assert body["packages"] == [
         {"id": "bathroom-basic", "version": 1, "service_id": "bathroom cleaning",
-         "name": "Basic Bathroom Cleaning", "first_unit_minutes": 60, "additional_unit_minutes": None,
-         "maximum_quantity": 1},
+         "name": "Basic Bathroom Cleaning", "first_unit_minutes": 60, "additional_unit_minutes": 60,
+         "maximum_quantity": 5},
         {"id": "bathroom-full-deep", "version": 1, "service_id": "bathroom cleaning",
-         "name": "Full Deep Bathroom Cleaning", "first_unit_minutes": 120, "additional_unit_minutes": None,
-         "maximum_quantity": 1},
+         "name": "Full Deep Bathroom Cleaning", "first_unit_minutes": 120, "additional_unit_minutes": 120,
+         "maximum_quantity": 4},
         {"id": "bathroom-heavy-duty", "version": 1, "service_id": "bathroom cleaning",
          "name": "Heavy-Duty Bathroom Cleaning", "first_unit_minutes": 180, "additional_unit_minutes": None,
          "maximum_quantity": 1},
@@ -198,7 +198,7 @@ def test_flag_on_legacy_bookings_for_the_four_services_are_unchanged(on: TestCli
     ({"package_id": "bathroom-nope"}, "package_id", "package_unknown"),
     ({"service_id": "cleaning"}, "service_id", "service_unknown"),  # the four services have no packages
     ({"service_id": "gardening"}, "service_id", "service_unknown"),
-    ({"quantity": 2}, "quantity", "quantity_out_of_range"),
+    ({"quantity": 6}, "quantity", "quantity_out_of_range"),
     ({"quantity": 0}, "quantity", "greater_than_equal"),
     ({"quantity": -1}, "quantity", "greater_than_equal"),
     ({"quantity": "1"}, "quantity", "int_type"),

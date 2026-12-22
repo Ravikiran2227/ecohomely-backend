@@ -341,6 +341,8 @@ def verify_checkout(db: Session, job: Job, provider: PaymentProvider, provider_o
         raise ApiError(ErrorCode.VALIDATION, "Request validation failed.", details=[{
             "loc": ["body", "signature"], "msg": "The payment signature is not valid.", "type": "signature_invalid"}])
     if payment.status in CAPTURED_STATES:  # already confirmed: a replay or another payment (no provider call)
+        if provider.name == "cashfree" and provider_payment_id == payment.provider_order_id:
+            provider_payment_id = payment.provider_payment_id or provider_payment_id  # the callback names the order
         return confirm_payment(db, payment.id, provider_payment_id, source=AttemptSource.CLIENT, amount_minor=None,
                                currency=None, now=now, actor=actor, provider=provider)
     try:
@@ -498,6 +500,9 @@ def handle_webhook(db: Session, provider: PaymentProvider, raw_body: bytes, sign
         payload = json.loads(raw_body)
     except (ValueError, UnicodeDecodeError):
         payload = None
+    translate = getattr(provider, "translate_webhook", None)
+    if translate is not None and isinstance(payload, Mapping):  # Cashfree: its event as the shape read below
+        payload = translate(payload)
     if not isinstance(payload, Mapping) or not isinstance(payload.get("event"), str):
         raise ApiError(ErrorCode.VALIDATION, "The webhook body is not a payment event.")
     event_type = str(payload["event"])[:64]

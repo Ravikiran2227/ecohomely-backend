@@ -859,3 +859,23 @@ def test_an_unexpected_error_also_leaves_nothing_behind(staff: TestClient, datab
 def test_staff_role_enum_has_the_p4_roles() -> None:
     assert {r.value for r in StaffRole} >= {"operations", "quality_reviewer", "cs", "cm", "pm", "bo", "io", "qr", "vo",
                                              "tr", "fo", "fa", "dh", "pa", "sa", "au", "oc"}
+
+
+def test_staff_add_a_pincode_not_served_then_two_people_make_it_live(staff: TestClient, database: Database) -> None:
+    body = {"pincode": "530099", "area_name": "Test Area", "zone": "Central", "reason_code": "demand"}
+
+    def add(name: str, n: int, **change: Any) -> Any:
+        return staff.post(f"{OPS}/service-areas", json={**body, **change}, headers={**who(name), **key(n)})
+
+    assert add("cs1", 1).status_code == 403
+    assert add("io1", 2, pincode="560001").status_code == 422  # Visakhapatnam only
+    created = add("io1", 3)
+    assert created.status_code == 201, created.text
+    assert created.json()["instant_status"] == "not_served"
+    assert reason(add("io1", 4)) == "pincode_exists"
+    with database.session_factory() as session:
+        assert not svc.is_bookable(session, "530099", "instant")
+    item = propose(staff, "io1", 5, pincode="530099", to="live").json()
+    assert decide(staff, "dh1", item["id"]).status_code == 200
+    with database.session_factory() as session:
+        assert svc.is_bookable(session, "530099", "instant")

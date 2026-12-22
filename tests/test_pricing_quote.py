@@ -127,7 +127,7 @@ def test_flag_off_quote_route_does_not_exist(packages_only: TestClient) -> None:
 def test_flag_on_catalog_prices_each_package(priced: TestClient) -> None:
     packages = {p["id"]: p for p in priced.get(CATALOG, headers=CUSTOMER).json()["packages"]}
     assert packages["bathroom-full-deep"]["price"] == {
-        "currency": "INR", "base_minor": 99_900, "additional_unit_minor": None, "gst_rate_bps": 1800,
+        "currency": "INR", "base_minor": 69_900, "additional_unit_minor": 69_900, "gst_rate_bps": 1800,
         "status": "provisional",
     }
     assert all(p["price"]["status"] == "provisional" for p in packages.values())
@@ -143,10 +143,10 @@ def test_quote(priced: TestClient) -> None:
     response = priced.get(QUOTE, headers=CUSTOMER, params={"package_id": "bathroom-full-deep", "quantity": 1})
     assert response.status_code == 200, response.text
     assert response.json() == {
-        "package_id": "bathroom-full-deep", "package_version": 1, "quantity": 1, "subtotal_minor": 99_900,
-        "gst_minor": 17_982, "total_minor": 117_882, "currency": "INR", "price_status": "provisional",
+        "package_id": "bathroom-full-deep", "package_version": 1, "quantity": 1, "subtotal_minor": 69_900,
+        "gst_minor": 12_582, "total_minor": 82_482, "currency": "INR", "price_status": "provisional",
         # T-M1b (contract E-37): the 50/50 split, advance = ceil(total / 2), frozen on the job at booking
-        "advance_minor": 58_941, "balance_minor": 58_941, "split_rule": "50_50_v1",
+        "advance_minor": 41_241, "balance_minor": 41_241, "split_rule": "50_50_v1",
     }
 
 
@@ -167,7 +167,7 @@ def test_quote_needs_a_customer(priced: TestClient) -> None:
 
 @pytest.mark.parametrize(("params", "loc", "kind"), [
     ({"package_id": "nope", "quantity": 1}, "package_id", "package_unknown"),
-    ({"package_id": "bathroom-basic", "quantity": 2}, "quantity", "quantity_out_of_range"),
+    ({"package_id": "bathroom-basic", "quantity": 6}, "quantity", "quantity_out_of_range"),
 ])
 def test_quote_validation_mirrors_booking(priced: TestClient, params: dict[str, Any], loc: str, kind: str) -> None:
     [detail] = _details(priced.get(QUOTE, headers=CUSTOMER, params=params))

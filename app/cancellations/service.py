@@ -28,6 +28,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.instant_settings import service as instant_settings
 from app.cancellations import policy
 from app.core.errors import ApiError, ErrorCode
 from app.jobs.enums import JobStatus
@@ -209,6 +210,9 @@ def terms_mvp(db: Session, job: Job, by: RequesterType, reason: str | None, call
         if status not in CUSTOMER_CAN_CANCEL:
             return MvpTerms(False, "finished", 0, 0, "automatic", paid, currency)
         fee = min(call_out_fee_minor, paid) if status in TRAVELLING else 0
+        deduction = instant_settings.stored(db)[0].rules.cancellation_deduction_bps
+        if deduction is not None:  # the admin's 10-30% replaces the call-out fee, from any stage before cleaning
+            fee = paid * deduction // 10_000
         return MvpTerms(True, None, paid - fee, fee, "automatic", paid, currency)
     if status not in STAFF_CAN_CANCEL:
         return MvpTerms(False, "finished", 0, 0, "staff_review", paid, currency)

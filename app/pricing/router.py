@@ -22,7 +22,10 @@ from app.customers.router import LaunchedPackageServices
 from app.customers.service import BOOKING_POLICY
 from app.customers.identity import CurrentCustomer
 from app.packages.catalog import current_version, duration_minutes
+from app.instant_settings import service as instant_settings
+from app.instant_settings.discounts import next_booking_discount_minor
 from app.pricing import price_book
+from app.workers.dependencies import DbSession
 
 router = APIRouter(prefix="/customer", tags=["customer"])
 
@@ -40,6 +43,8 @@ class QuoteResponse(BaseModel):
     advance_minor: int
     balance_minor: int
     split_rule: str = price_book.SPLIT_RULE
+    # The first-bookings discount already taken off `subtotal_minor`; absent when there is none.
+    discount_minor: int | None = None
 
 
 def _query_error(loc: str, message: str, kind: str) -> ApiError:
@@ -51,8 +56,8 @@ PackageIdQuery = Annotated[str, Query(min_length=1, max_length=100)]
 QuantityQuery = Annotated[int, Query(ge=1)]
 
 
-@router.get("/quote", response_model=QuoteResponse)
-def get_quote(request: Request, _: CurrentCustomer, launched: LaunchedPackageServices,
+@router.get("/quote", response_model=QuoteResponse, response_model_exclude_none=True)
+def get_quote(request: Request, customer: CurrentCustomer, db: DbSession, launched: LaunchedPackageServices,
               package_id: PackageIdQuery, quantity: QuantityQuery) -> QuoteResponse:
     package_id = package_id.strip()
     version = current_version(package_id)
@@ -67,8 +72,11 @@ def get_quote(request: Request, _: CurrentCustomer, launched: LaunchedPackageSer
     if not BOOKING_POLICY.min_duration_minutes <= minutes <= BOOKING_POLICY.max_duration_minutes:
         raise _query_error("quantity", "The package duration is outside the booking policy.",
                            "duration_out_of_range")
-    entry = price_book.price_for(version.package_id, version.version)
+    entry = instant_settings.price_for(db, version.package_id, version.version)
     if entry is None:
         raise _query_error("package_id", "No price is defined for this package.", "price_unavailable")
     result = price_book.quote(entry, quantity, request.app.state.settings.instant_gst_rate_bps)
-    return QuoteResponse(**{k: v for k, v in result.__dict__.items() if k != "gst_rate_bps"})
+    discount = next_booking_discount_minor(db, customer.id, result.subtotal_minor)
+    result = instant_settings.discounted(result, discount)
+    return QuoteResponse(discount_minor=discount or None,
+                         **{k: v for k, v in result.__dict__.items() if k != "gst_rate_bps"})

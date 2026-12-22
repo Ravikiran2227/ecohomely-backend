@@ -34,6 +34,7 @@ from app.core.clock import Now
 from app.core.errors import ApiError, ErrorCode
 from app.customers.models import Customer
 from app.gates.pincodes import WorkerServicePincode
+from app.instant_settings import service as instant_settings
 from app.jobs.models import Job
 from app.payments.models import Payment
 from app.pricing import price_book
@@ -238,15 +239,15 @@ AMOUNT = re.compile(r"(?i)₹|\brs\.?(?=\s|\d|$)|\binr\b|\brupees?\b|\bpaise\b|\
 
 
 @router.get("/price-book")
-def read_price_book(actor: PriceReader, request: Request) -> dict[str, Any]:
+def read_price_book(actor: PriceReader, request: Request, db: DbSession) -> dict[str, Any]:
     _scope(actor, {R.BO, R.IO, R.FO, R.FA, R.SA, R.AU}, (Department.D3, Department.D4, Department.D7))
     settings = request.app.state.settings
     items = [{"package_id": e.package_id, "version": e.version, "currency": e.currency, "base_minor": e.base_minor,
               "additional_unit_minor": e.additional_unit_minor, "price_status": e.status}
-             for e in price_book._all(None)]
+             for e in (instant_settings.price_for(db, b.package_id, b.version) for b in price_book._all(None))]
     fees = [{"code": f"tolet.{code}", "amount_minor": getattr(settings, f"tolet_{code}_price_minor", None),
              "price_status": "provisional"} for code in ("weekly", "monthly")]
-    return {"version": price_book.PRICE_BOOK_VERSION, "gst_rate_bps": settings.instant_gst_rate_bps,
+    return {"version": instant_settings.book_version(db), "gst_rate_bps": settings.instant_gst_rate_bps,
             "split_rule": price_book.SPLIT_RULE, "items": items, "fees": fees,
             "all_final": all(e.status == "final" for e in price_book._all(None))}
 

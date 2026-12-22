@@ -38,7 +38,7 @@ def test_the_split_is_ceil_half_and_always_adds_up() -> None:
     assert price_book.split_minor(100) == (50, 50)
     assert price_book.split_minor(99_999) == (50_000, 49_999)  # the odd paisa goes to the advance
     assert price_book.split_minor(1) == (1, 0) and price_book.split_minor(0) == (0, 0)
-    for total in [*range(0, 2001), 117_882, 10**9 + 1, 10**12 + 7]:
+    for total in [*range(0, 2001), 82_482, 10**9 + 1, 10**12 + 7]:
         advance, balance = price_book.split_minor(total)
         assert advance + balance == total and advance >= balance and advance - balance in (0, 1) and balance >= 0
 

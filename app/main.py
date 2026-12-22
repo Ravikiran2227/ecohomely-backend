@@ -488,6 +488,9 @@ def create_app(
         from app.support.router import customer_router as support_customer_router
 
         app.include_router(support_customer_router, prefix=API_V1_PREFIX)  # T-I E-124: the customer's own tickets
+        from app.instant_settings.router import customer_router as instant_offers_router
+
+        app.include_router(instant_offers_router, prefix=API_V1_PREFIX)
         if settings.instant_pricing_enabled:
             # Instant contract v1: `GET /customer/quote`; absent (404) while off.
             app.include_router(customer_pricing_router, prefix=API_V1_PREFIX)
@@ -538,6 +541,9 @@ def _mount_t2_staff_administration(app: FastAPI) -> None:
     from app.staff.head_router import router as head_router
 
     app.include_router(audit_router, prefix=API_V1_PREFIX)
+    from app.instant_settings.router import staff_router as instant_settings_router
+
+    app.include_router(instant_settings_router, prefix=API_V1_PREFIX)
     app.include_router(head_router, prefix=API_V1_PREFIX)
     from app.consent.erasure_router import router as erasure_router  # G4 (10I): two-person consent erasure
 
