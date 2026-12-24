@@ -32,8 +32,8 @@ REQUIREMENT_FILES = (BACKEND_ROOT / "requirements.txt", BACKEND_ROOT / "requirem
 # Installer tooling: present in every environment, never part of the app's set.
 TOOLING = frozenset({"pip", "setuptools", "wheel"})
 # Pins that only install on one platform (pulled in through a marker, e.g.
-# pytest -> colorama on Windows). sys.platform values they apply to.
-PLATFORM_ONLY = {"colorama": ("win32",)}
+# pytest -> colorama, psycopg -> tzdata on Windows). sys.platform values they apply to.
+PLATFORM_ONLY = {"colorama": ("win32",), "tzdata": ("win32",)}
 
 
 def _lines(path: Path) -> list[str]:
