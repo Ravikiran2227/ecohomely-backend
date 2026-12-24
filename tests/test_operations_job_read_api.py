@@ -203,7 +203,9 @@ def test_detail_is_the_existing_job_representation_plus_territory(api: TestClien
     first = worker_view.pop("customer_first_name")
     assert worker_view.pop("customer_name") == first and ops["customer_name"].startswith(first)
     assert worker_view.pop("fee_minor") is not None and worker_view.pop("payment_state")
-    assert {k: v for k, v in ops.items() if k != "customer_name"} == worker_view
+    partner_only = {"customer_first_name": None, "fee_minor": None, "payment_state": None}  # empty for Operations
+    assert {name: ops[name] for name in partner_only} == partner_only
+    assert {k: v for k, v in ops.items() if k not in {"customer_name", *partner_only}} == worker_view
     listed = next(j for j in _ok(api.get(ROOT, headers=OPS))["items"] if j["id"] == "job-1001")
     assert listed == {**ops, **operations_only}
 
