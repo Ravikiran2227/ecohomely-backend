@@ -179,20 +179,18 @@ def test_cancel_before_travel_is_a_full_automatic_refund(client: TestClient, db:
     assert cancel(client, job).status_code == 200 and len(refunds_of(db, job)) == 1  # repeating changes nothing
 
 
-@pytest.mark.parametrize("status", ["en_route", "arrived", "scope_confirmed"])
-def test_cancel_after_travel_starts_keeps_the_provisional_call_out_fee(client: TestClient, db: Database,
-                                                                       status: str) -> None:
+@pytest.mark.parametrize("status, kept", [("en_route", 0), ("arrived", ADVANCE), ("scope_confirmed", ADVANCE)])
+def test_cancel_keeps_the_advance_only_once_the_professional_arrived(client: TestClient, db: Database, status: str,
+                                                                     kept: int) -> None:
     job = booked(client)
     stage(db, job, status)
     terms = client.get(f"{API}/customer/jobs/{job}/cancellation", headers=CUSTOMER).json()
-    assert (terms["allowed"], terms["call_out_fee_minor"], terms["refund_minor"], terms["fee_table_version"]) == (
-        True, FEE, ADVANCE - FEE, "callout-test-v1")
+    assert (terms["allowed"], terms["call_out_fee_minor"], terms["refund_minor"]) == (True, kept, ADVANCE - kept)
     assert cancel(client, job, "wrong_address").status_code == 200
-    assert [r.amount_minor for r in refunds_of(db, job)] == [ADVANCE - FEE]  # captured minus the fee
-    row = job_of(db, job)
-    assert (row.cancellation_fee_minor, row.cancellation_policy_version) == (FEE, 2)
+    assert [r.amount_minor for r in refunds_of(db, job)] == ([] if kept else [ADVANCE])
+    assert job_of(db, job).cancellation_fee_minor == kept
     [event] = [e for e in _events(db, job) if e.event_type == "cancelled"]
-    assert event.details["fee_table_version"] == "callout-test-v1" and event.details["from_status"] == status
+    assert event.details["from_status"] == status
 
 
 def _events(db: Database, job_id: str) -> list[JobEvent]:

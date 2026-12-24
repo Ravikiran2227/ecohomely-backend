@@ -174,6 +174,7 @@ PRE_ASSIGNMENT = frozenset({JobStatus.PAYMENT_PENDING, JobStatus.REQUESTED, JobS
 ASSIGNED_BEFORE_TRAVEL = frozenset({JobStatus.ASSIGNED, JobStatus.ACCEPTED})
 TRAVELLING = frozenset({JobStatus.EN_ROUTE, JobStatus.ARRIVED, JobStatus.SCOPE_CONFIRMED})
 IN_WORK = frozenset({JobStatus.IN_PROGRESS, JobStatus.CHECKLIST_COMPLETED, JobStatus.EVIDENCE_SUBMITTED})
+AFTER_ARRIVAL = frozenset({JobStatus.ARRIVED, JobStatus.SCOPE_CONFIRMED})
 CUSTOMER_CAN_CANCEL = PRE_ASSIGNMENT | ASSIGNED_BEFORE_TRAVEL | TRAVELLING
 STAFF_CAN_CANCEL = CUSTOMER_CAN_CANCEL | IN_WORK
 
@@ -209,9 +210,11 @@ def terms_mvp(db: Session, job: Job, by: RequesterType, reason: str | None, call
             return MvpTerms(False, "cancel_not_allowed_use_support", 0, 0, "support", paid, currency)
         if status not in CUSTOMER_CAN_CANCEL:
             return MvpTerms(False, "finished", 0, 0, "automatic", paid, currency)
-        fee = min(call_out_fee_minor, paid) if status in TRAVELLING else 0
+        # Owner rule (24 Dec 2026), until the client gives charges: no cancellation fee. Before the professional arrives
+        # everything paid is refunded (the call-out fee is not charged); once they have arrived the advance is kept.
+        fee = sum(payments.refundable_minor(p) for p in held if p.kind == "advance") if status in AFTER_ARRIVAL else 0
         deduction = instant_settings.stored(db)[0].rules.cancellation_deduction_bps
-        if deduction is not None:  # the admin's 10-30% replaces the call-out fee, from any stage before cleaning
+        if deduction is not None:  # an admin-set 10-30% replaces the rule above, from any stage before cleaning
             fee = paid * deduction // 10_000
         return MvpTerms(True, None, paid - fee, fee, "automatic", paid, currency)
     if status not in STAFF_CAN_CANCEL:
