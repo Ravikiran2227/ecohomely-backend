@@ -199,7 +199,11 @@ def test_detail_is_the_existing_job_representation_plus_territory(api: TestClien
     # Operations-only fields: the territory, and (Phase 2.4C) the re-clean issue / follow-ups.
     operations_only = {"territory_id": None, "re_clean_issue_id": None, "follow_up_job_ids": []}
     assert {name: ops.pop(name) for name in operations_only} == operations_only
-    assert ops == worker_view
+    # S1-T6: the partner sees the customer's first name only, and gets their own fee and payment state.
+    first = worker_view.pop("customer_first_name")
+    assert worker_view.pop("customer_name") == first and ops["customer_name"].startswith(first)
+    assert worker_view.pop("fee_minor") is not None and worker_view.pop("payment_state")
+    assert {k: v for k, v in ops.items() if k != "customer_name"} == worker_view
     listed = next(j for j in _ok(api.get(ROOT, headers=OPS))["items"] if j["id"] == "job-1001")
     assert listed == {**ops, **operations_only}
 

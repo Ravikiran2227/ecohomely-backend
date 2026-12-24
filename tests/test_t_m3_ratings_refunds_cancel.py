@@ -198,11 +198,11 @@ def _events(db: Database, job_id: str) -> list[JobEvent]:
         return list(session.scalars(select(JobEvent).where(JobEvent.job_id == job_id)))
 
 
-def test_the_call_out_fee_never_exceeds_what_was_paid_and_covers_the_balance_too(client: TestClient,
+def test_cancel_after_arrival_returns_the_balance_and_keeps_the_advance(client: TestClient,
                                                                                  db: Database) -> None:
     job = booked(client)
     stage(db, job, "scope_confirmed")
-    # the balance is captured as well: everything captured minus the fee is refunded, the balance first
+    # the balance is captured as well: after arrival the advance is kept and the balance is returned
     from app.payments.models import PaymentKind
 
     with db.session_factory() as session, session.begin():
@@ -213,7 +213,7 @@ def test_the_call_out_fee_never_exceeds_what_was_paid_and_covers_the_balance_too
         session.add(balance)
     assert cancel(client, job).status_code == 200
     by_payment = {r.payment_id: r.amount_minor for r in refunds_of(db, job)}
-    assert by_payment["pay-bal-1"] == BALANCE and sum(by_payment.values()) == ADVANCE + BALANCE - FEE
+    assert by_payment == {"pay-bal-1": BALANCE}
 
 
 @pytest.mark.parametrize("status", ["in_progress", "checklist_completed", "evidence_submitted"])

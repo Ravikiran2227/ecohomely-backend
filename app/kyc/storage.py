@@ -79,7 +79,7 @@ class LocalDevKycStorage:
 
     def _path(self, key: str) -> Path:
         path = (self.root / key).resolve()
-        if self.root not in path.parents:  # never outside the folder (no `..`, no absolute keys)
+        if "\\" in key or self.root not in path.parents:  # never outside the folder (no `..`, no absolute keys)
             raise KycStorageUnavailable("invalid object key")
         return path
 

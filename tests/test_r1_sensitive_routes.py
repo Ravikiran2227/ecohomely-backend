@@ -6,6 +6,7 @@ routes — payments, payouts, profile / bank changes — and only there.
 customers or workers. The sensitive routes that exist are:
 
 - `GET  /customer/jobs/{id}/payment`         (hands out checkout data)
+- `GET  /customer/payments/{order}/session`  (hands out Cashfree checkout data)
 - `POST /customer/jobs/{id}/payment/verify`  (the checkout callback)
 - `POST /customer/jobs/{id}/cancel`          (triggers the refund)
 - `POST /customer/jobs/{id}/extra-work/{item_id}/decision` (approves extra charges; owner decision 17 Nov 2026)
@@ -36,6 +37,7 @@ FLAGS = {"instant_pricing_enabled": True, "instant_payments_enabled": True, "ins
          "instant_worker_onboarding_enabled": True, "instant_extra_work_enabled": True}
 SENSITIVE = {
     ("GET", f"{API}/customer/jobs/{{job_id}}/payment"),
+    ("GET", f"{API}/customer/payments/{{provider_order_id}}/session"),  # Cashfree checkout data
     ("POST", f"{API}/customer/jobs/{{job_id}}/payment/verify"),
     ("POST", f"{API}/customer/jobs/{{job_id}}/cancel"),
     # Owner decision 17 Nov 2026: the extra-work decision approves extra charges.

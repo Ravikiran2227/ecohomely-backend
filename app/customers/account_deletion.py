@@ -84,6 +84,11 @@ KEPT_PENDING_POLICY: dict[str, str] = {
     "jobs": "bookings, prices and payments: kept; customers are deactivated, never deleted, while jobs reference them",
     "evidence_legal_holds": "a legal hold outlives the account; release is a staff decision",
     "job_share_links": "trip-share links hang on the job (kept with it); a link is revoked when the trip ends, only a token hash is stored",
+    # Listed so the gap is on record; nothing is erased yet. OPEN: the owner and legal must set retention for these.
+    "customer_subscriptions": "OPEN: AMC subscriptions (bookings and money)",
+    "customer_referral_codes": "OPEN: the customer's referral code",
+    "customer_referrals": "OPEN: referral links and rewards",
+    "marketing_leads": "OPEN: a converted lead, which holds contact details until erased",
 }
 
 

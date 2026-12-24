@@ -217,7 +217,7 @@ def _timed_rejection(data: bytes, declared: str) -> tuple[RejectionReason, float
 @pytest.mark.parametrize("side", [10_000, 14_000])
 def test_apng_attack_samples_are_rejected_promptly(side: int) -> None:
     data = _apng_claiming(side, side)
-    assert len(data) == 128
+    assert len(data) < 200  # a tiny file; the exact size depends on the zlib build
     reason, seconds = _timed_rejection(data, "image/png")
     # The canvas size is checked first: these claim far more than 12 MP.
     assert reason == RejectionReason.IMAGE_TOO_LARGE and seconds < 0.5

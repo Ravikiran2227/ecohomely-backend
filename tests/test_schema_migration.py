@@ -54,6 +54,7 @@ def test_upgrade_creates_tables_index_and_foreign_key(sqlite_url: str) -> None:
     inspector = inspect(create_engine(sqlite_url))
 
     assert set(inspector.get_table_names()) == {
+        "instant_settings",
         "alembic_version", "workers", "jobs", "job_offers", "job_checklist_items", "job_evidence",
         "customer_confirmations", "quality_reviews", "quality_issues", "job_events", "worker_availability", "worker_capacity", "worker_skills", "worker_qualifications",
         "worker_training_assignments", "training_assessments", "service_territories", "worker_service_territories",

@@ -75,6 +75,7 @@ def test_base_metadata_uses_naming_convention_and_only_domain_tables() -> None:
     for key, pattern in NAMING_CONVENTION.items():
         assert Base.metadata.naming_convention[key] == pattern
     assert set(Base.metadata.tables) == {
+        "instant_settings",
         "workers", "jobs", "job_offers", "job_checklist_items", "job_evidence",
         "customer_confirmations", "quality_reviews", "quality_issues", "job_events", "worker_availability", "worker_capacity", "worker_skills", "worker_qualifications",
         "worker_training_assignments", "training_assessments", "service_territories", "worker_service_territories",

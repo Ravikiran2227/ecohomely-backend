@@ -62,7 +62,7 @@ def test_the_server_stamps_new_records_with_the_moved_clock(seeded_database: Dat
     with app_with(seeded_database, test_clock_enabled=True) as client:
         client.post(URL, headers=OPS, json={"advance_seconds": 7 * 24 * 3600})
         status = client.get(URL, headers=OPS).json()
-        assert parse(status["now"]) - parse(status["real_now"]) >= timedelta(days=7)
+        assert parse(status["now"]) - parse(status["real_now"]) >= timedelta(days=7, seconds=-1)  # the two clocks are read apart
 
 
 def test_a_scheduler_task_runs_on_the_test_clock(seeded_database: Database) -> None:

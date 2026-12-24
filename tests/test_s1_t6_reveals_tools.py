@@ -274,7 +274,8 @@ def test_flags_are_switches_only(client: TestClient) -> None:
     body = client.get(f"{API}/operations/flags", headers=who("pa1")).json()
     assert body["editable"] is False and body["items"]
     assert all(isinstance(i["value"], bool) for i in body["items"])
-    assert not any(w in str(body).lower() for w in ("secret", "password", "key_id", "url"))
+    text = str(body).lower().replace("staff_password_only_enabled", "")  # a switch's name, not a value
+    assert not any(w in text for w in ("secret", "password", "key_id", "url"))
     assert client.get(f"{API}/operations/flags", headers=who("cs1")).status_code == 403
 
 

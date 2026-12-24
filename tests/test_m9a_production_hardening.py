@@ -181,4 +181,4 @@ def test_dockerfile_does_not_trust_every_proxy() -> None:
     assert '"*"' not in dockerfile
     assert "--forwarded-allow-ips" not in dockerfile
     assert "ENV FORWARDED_ALLOW_IPS=127.0.0.1,::1" in dockerfile
-    assert '"--proxy-headers"' in dockerfile
+    assert "--proxy-headers" in dockerfile

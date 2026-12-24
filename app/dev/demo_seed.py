@@ -58,7 +58,7 @@ STAFF_NAMES = (
     "Hari Prasad", "Indira Menon", "Jagadeesh K", "Kiran Reddy", "Leela Krishnan", "Mohan Das", "Neha Saxena",
     "Omkar Patil", "Pallavi Rao", "Qadir Hussain", "Radhika Iyer", "Sanjay Mehta", "Tanvi Shah", "Uday Kiran",
     "Vandana Rao", "Wasim Akhtar", "Yashwant Rao", "Zara Fernandes", "Abhinav Gupta", "Bindu Madhavi",
-    "Chandra Sekhar", "Dhanya Pillai", "Eshwar Rao",
+    "Chandra Sekhar", "Dhanya Pillai", "Eshwar Rao", "Girish Babu", "Harini Devi",
 )
 STREETS = ("Beach Road", "Dwaraka Nagar Main Road", "Siripuram Junction", "Asilmetta Road", "MVP Colony Sector 4",
            "Seethammadhara Road", "Akkayyapalem Highway", "Daba Gardens", "Waltair Uplands", "Rama Talkies Road")
@@ -67,9 +67,9 @@ PACKAGES = (("bathroom-basic", "Basic Bathroom Cleaning", 60), ("bathroom-full-d
 PROFESSIONS = ("Plumber", "Electrician", "Carpenter", "AC Technician", "Painter", "Pest Control")
 
 # Department code -> (roles of the officers, staff count). Every department code the backend knows gets a head (DH)
-# plus its officers. The backend has 12 codes (D5 and D6 do not exist in `Department`; T-212).
+# plus its officers. D5 and D6 have no role of their own, so they get a head only.
 DEPARTMENT_STAFF: dict[str, tuple[str, ...]] = {
-    "D1": ("cm",), "D2": ("pm",), "D3": ("bo",), "D4": ("io", "oc"), "D7": ("fo", "fa"), "D8": ("mk",),
+    "D1": ("cm",), "D2": ("pm",), "D3": ("bo",), "D4": ("io", "oc"), "D5": (), "D6": (), "D7": ("fo", "fa"), "D8": ("mk",),
     "D9": ("cs", "cs"), "D10": ("qr",), "D11": ("vo", "tr"), "D12": ("pa", "sa", "au"), "D13": ("sm",),
     "D14": ("co",),
 }
