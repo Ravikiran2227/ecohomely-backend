@@ -9,12 +9,14 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints, field_serializer
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.audit.service import record
 from app.auth.dependencies import CurrentWorker
+from app.auth.staff_roles import StaffActor, require_staff_role
 from app.core.clock import Now
 from app.core.errors import ApiError, ErrorCode
 from app.customers import service as customers
@@ -29,10 +31,12 @@ from app.jobs.enums import JobStatus
 from app.jobs.models import Job
 from app.jobs.transitions import load_owned_job
 from app.ratings.models import JobRating
+from app.staff.models import StaffRole as R
 from app.workers.dependencies import CurrentWorkerRecord, DbSession
 
 customer_router = APIRouter(prefix="/customer", tags=["job room"])
 worker_router = APIRouter(prefix="/worker", tags=["job room"])
+staff_router = APIRouter(prefix="/operations/job-messages", tags=["job room"])
 
 CHAT_OPEN = frozenset({JobStatus.ASSIGNED, JobStatus.ACCEPTED, JobStatus.EN_ROUTE, JobStatus.ARRIVED,
                        JobStatus.SCOPE_CONFIRMED, JobStatus.IN_PROGRESS, JobStatus.CHECKLIST_COMPLETED,
@@ -206,3 +210,23 @@ def performance(identity: CurrentWorker, _: CurrentWorkerRecord, db: DbSession) 
     return Performance(completed_jobs=counts.get(JobStatus.COMPLETED, 0),
                        cancelled_jobs=counts.get(JobStatus.CANCELLED, 0), no_show_jobs=counts.get(JobStatus.NO_SHOW, 0),
                        ratings_count=total, average_stars=None if average is None else round(float(average), 2))
+
+
+SupportStaff = Annotated[StaffActor, Depends(require_staff_role(R.CS, R.SA))]
+
+
+class ViewReason(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
+@staff_router.post("/{job_id}", response_model=Messages)
+def staff_messages(job_id: str, body: ViewReason, actor: SupportStaff, db: DbSession, now: Now) -> Messages:
+    """One job's chat, for a complaint or a safety case. Every view is logged with its reason."""
+    job = db.get(Job, job_id)
+    if job is None:
+        raise ApiError(ErrorCode.NOT_FOUND, "No booking with that id.")
+    record(db, kind="job_chat_viewed", actor=actor.subject, roles=actor.roles, subject=job.id, now=now,
+           after={"reason": body.reason})
+    db.commit()
+    return _messages(db, job)

@@ -462,6 +462,10 @@ def create_app(
         from app.wallet.router import staff_router as wallet_staff
 
         app.include_router(wallet_staff, prefix=API_V1_PREFIX)
+    if staff_verifier is not None and settings.instant_job_room_enabled:
+        from app.jobroom.router import staff_router as job_room_staff
+
+        app.include_router(job_room_staff, prefix=API_V1_PREFIX)
     if isinstance(staff_verifier, LocalStaffVerifier):
         from app.staff.local_login import router as local_staff_login_router
 

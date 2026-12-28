@@ -64,3 +64,8 @@ def test_photos_are_only_for_the_owner(on: TestClient, seeded_database: Database
     assert on.get(url, headers=OTHER_CUSTOMER).status_code in (403, 503)
     mine = on.get(url, headers=CUSTOMER)
     assert mine.status_code == 503 or mine.json() == {"items": []}
+
+
+def test_staff_chat_view_needs_a_staff_session(on: TestClient) -> None:
+    answer = on.post(f"{API}/operations/job-messages/{JOB}", json={"reason": "complaint"})
+    assert answer.status_code in (401, 403, 404, 503)
