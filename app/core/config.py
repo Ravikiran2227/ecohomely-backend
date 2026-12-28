@@ -382,6 +382,13 @@ class Settings(BaseSettings):
     internal_service_audience: str | None = None
     internal_service_allowed_emails: str = ""
     # Priced extra-work proposals with customer approval (never charged in Cycle 3).
+    # Job room: customer progress view, job chat, reschedule before dispatch, partner performance.
+    instant_job_room_enabled: bool = False
+    # Tips and partner withdrawals (owner, 2026-12-28). The bank key is a Fernet key kept only in the environment.
+    instant_wallet_enabled: bool = False
+    wallet_bank_key: SecretStr | None = None
+    tip_min_minor: int = Field(default=1_000, ge=100)
+    tip_max_minor: int = Field(default=500_000, ge=100, le=10_000_000)
     instant_extra_work_enabled: bool = False
     instant_extra_work_max_minor: int = Field(default=500_000, ge=100, le=10_000_000)
     # Automated dispatch sweep (`python -m app.autodispatch.ops run`).
@@ -791,6 +798,18 @@ class Settings(BaseSettings):
         if not self.sos_oncall_phone_list or any(not re.fullmatch(r"\+[1-9]\d{7,14}", p) for p in phones):
             raise ValueError("INSTANT_SOS_ENABLED needs SOS_ONCALL_PHONES (and an optional SOS_OPS_LINE_PHONE) as "
                              "E.164 numbers")
+        return self
+
+    @model_validator(mode="after")
+    def _wallet_fail_closed(self) -> "Settings":
+        """Withdrawals and weekly payouts would pay the same money twice; production waits for the real fee table."""
+        if self.instant_wallet_enabled and self.instant_payouts_enabled:
+            raise ValueError("INSTANT_WALLET_ENABLED and INSTANT_PAYOUTS_ENABLED may not both be true.")
+        if self.instant_wallet_enabled and self.app_env == "production":
+            from app.earnings.fee_table import has_provisional_fees
+
+            if has_provisional_fees():
+                raise ValueError("INSTANT_WALLET_ENABLED may not be true in production: the partner fees are provisional.")
         return self
 
     @model_validator(mode="after")

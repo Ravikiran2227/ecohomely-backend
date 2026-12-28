@@ -6,6 +6,8 @@ from app.eligibility.models import WorkerQualification, WorkerSkill
 from app.evidence.models import EvidenceAccessLog, EvidenceLegalHold, EvidenceUpload
 from app.incidents.models import Incident, IncidentEvent, IncidentNote
 from app.instant_settings.models import InstantSetting
+from app.jobroom.models import JobMessage
+from app.wallet.models import BankAccount, JobTip, Withdrawal
 from app.jobs.completion_models import (
     CustomerConfirmation, JobChecklistItem, JobEvidence, QualityIssue, QualityReview,
 )
@@ -85,7 +87,7 @@ from app.workspace.parity_models import (
 )
 
 __all__ = [
-    "InstantSetting",
+    "InstantSetting", "JobMessage", "BankAccount", "JobTip", "Withdrawal",
     "Customer", "CustomerConfirmation", "EvidenceAccessLog", "EvidenceLegalHold", "EvidenceUpload", "Incident", "IncidentEvent", "IncidentNote", "Job", "JobChecklistItem", "JobEvent", "JobEvidence", "JobOffer", "MaintenanceCursor", "Payment", "PaymentAttempt", "PaymentWebhookEvent", "Refund", "MaintenanceLock", "QualityIssue",
     "QualityReview", "ScopeChange", "ScopeChangeEvent", "ServiceTerritory", "StaffMember", "StaffRoleGrant", "TrainingAssessment", "Worker", "WorkerAvailability", "WorkerCapacity",
     "WorkerQualification", "WorkerScheduleEntry", "WorkerScheduleException", "WorkerScheduleExceptionBlock",

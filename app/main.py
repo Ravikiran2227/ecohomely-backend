@@ -132,16 +132,22 @@ def production_evidence_readiness(settings: Settings, storage: EvidenceStorage |
 def _cycle3_customer_routers(settings: Settings) -> list[Any]:
     """Instant Cycle 3 customer routers, by flag (docs/instant_cycle3_contract.md)."""
     from app.extra_work.router import customer_router as extra_work
+    from app.jobroom.router import customer_router as job_room
+    from app.wallet.router import customer_router as wallet
     from app.notifications.router import customer_router as notifications
     from app.otp.router import customer_router as otp
 
     return [r for flag, r in ((settings.instant_otp_enabled, otp),
                               (settings.instant_notifications_enabled, notifications),
-                              (settings.instant_extra_work_enabled, extra_work)) if flag]
+                              (settings.instant_extra_work_enabled, extra_work),
+                              (settings.instant_job_room_enabled, job_room),
+                              (settings.instant_wallet_enabled, wallet)) if flag]
 
 
 def _cycle3_worker_routers(settings: Settings) -> list[Any]:
     from app.extra_work.router import worker_router as extra_work
+    from app.jobroom.router import worker_router as job_room
+    from app.wallet.router import worker_router as wallet
     from app.notifications.router import worker_router as notifications
     from app.gates.router import partner_router as gates
     from app.kyc.router import router as kyc_uploads
@@ -151,6 +157,8 @@ def _cycle3_worker_routers(settings: Settings) -> list[Any]:
     return [r for flag, r in ((settings.instant_otp_enabled, otp),
                               (settings.instant_notifications_enabled, notifications),
                               (settings.instant_extra_work_enabled, extra_work),
+                              (settings.instant_job_room_enabled, job_room),
+                              (settings.instant_wallet_enabled, wallet),
                               (settings.instant_worker_onboarding_enabled, onboarding),
                               # T-M2b: E-02, E-10, E-11 and the KYC uploads (only with a store)
                               (settings.instant_worker_onboarding_enabled, gates),
@@ -450,6 +458,10 @@ def create_app(
                                              cycle3=_cycle3_operations_routers(settings),
                                              gates_enforced=settings.instant_gates_enforced),
                            prefix=API_V1_PREFIX)
+    if staff_verifier is not None and settings.instant_wallet_enabled:
+        from app.wallet.router import staff_router as wallet_staff
+
+        app.include_router(wallet_staff, prefix=API_V1_PREFIX)
     if isinstance(staff_verifier, LocalStaffVerifier):
         from app.staff.local_login import router as local_staff_login_router
 

@@ -71,6 +71,7 @@ class DenialReason(StrEnum):
 
 class AuditActorType(StrEnum):
     WORKER = "worker"
+    CUSTOMER = "customer"  # own finished job, before/after only (owner, 2026-12-28)
     QUALITY_REVIEWER = "quality_reviewer"
     OPERATIONS = "operations"
     SYSTEM = "system"

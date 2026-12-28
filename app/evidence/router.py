@@ -15,7 +15,8 @@ Operations (`operations` grant):
 
     POST /api/v1/operations/jobs/{job_id}/evidence/{evidence_id}/access    (+ /dev/operations/... in dev)
 
-There is no customer route (U4). Every signed read is audited in
+The customer route is `GET /customer/jobs/{job_id}/photos` in `app.jobroom.router` (owner, 2026-12-28, replacing U4):
+their own job, before/after only, after the partner submitted them. Every signed read is audited in
 `evidence_access_log`; without a configured storage provider every route
 here answers 503 `evidence_storage_unavailable`.
 
