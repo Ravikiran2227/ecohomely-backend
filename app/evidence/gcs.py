@@ -20,6 +20,7 @@ becomes `EvidenceStorageUnavailable(<operation>)`.
 Not verified against a real GCS bucket (no production access): the SDK calls are exercised with fakes and the V4 signing
 offline with a throwaway key (`tests/test_evidence_gcs.py`)."""
 
+import json
 import os
 import re
 import threading
@@ -32,6 +33,9 @@ from app.evidence.storage import INCOMING_PREFIX, EvidenceStorageUnavailable, Ob
 READ_CACHE_CONTROL = "private, no-store, max-age=0"
 # Present in the environment = a long-lived service-account key could be picked up by Application Default Credentials.
 FORBIDDEN_CREDENTIAL_ENV = ("GOOGLE_APPLICATION_CREDENTIALS",)
+# Owner, 2026-12-28: Firebase Storage from a host with no Google runtime identity (Railway). The key lives only in this
+# environment variable of a NON-production service; `refuse_key_in_production` keeps production on the runtime identity.
+KEY_JSON_ENV = "GCS_SERVICE_ACCOUNT_JSON"
 GCS_BUCKET_NAME = re.compile(r"[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]")
 SERVICE_ACCOUNT_EMAIL = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\.iam\.gserviceaccount\.com")
 CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
@@ -69,6 +73,22 @@ def refuse_key_file_credentials(environ: dict[str, str] | None = None) -> None:
             f"service account (Application Default Credentials).")
 
 
+def refuse_key_in_production(app_env: str, environ: dict[str, str] | None = None) -> None:
+    environ = dict(os.environ) if environ is None else environ
+    if app_env == "production" and environ.get(KEY_JSON_ENV):
+        raise ForbiddenStorageCredential(f"{KEY_JSON_ENV} may not be set when APP_ENV=production.")
+
+
+def _key_credentials(raw: str) -> Any:
+    from google.oauth2 import service_account
+
+    try:
+        return service_account.Credentials.from_service_account_info(json.loads(raw), scopes=[CLOUD_PLATFORM_SCOPE])
+    except (ValueError, KeyError, TypeError):
+        # Never echo the value: it is a private key.
+        raise ForbiddenStorageCredential(f"{KEY_JSON_ENV} is not a valid service account key.") from None
+
+
 class LazyGcs:
     """The client, credentials and one bucket handle, created on first use (no network call at start-up)."""
 
@@ -84,7 +104,11 @@ class LazyGcs:
 
         with self._lock:
             if self._credentials is None:
-                self._credentials, _ = google.auth.default(scopes=[CLOUD_PLATFORM_SCOPE])
+                raw = os.environ.get(KEY_JSON_ENV)
+                if raw:
+                    self._credentials = _key_credentials(raw)
+                else:
+                    self._credentials, _ = google.auth.default(scopes=[CLOUD_PLATFORM_SCOPE])
             if not self._credentials.valid:
                 self._credentials.refresh(Request())
             return self._credentials
@@ -110,6 +134,8 @@ class IamUrlSigner:
 
     def __call__(self, key: str, **kwargs: Any) -> str:
         credentials = self._gcs.credentials()
+        if os.environ.get(KEY_JSON_ENV):  # the key signs by itself; no IAM signBlob call
+            return sign_v4(self._gcs.bucket().blob(key), credentials=credentials, **kwargs)
         return sign_v4(self._gcs.bucket().blob(key), service_account_email=self._email,
                        access_token=credentials.token, **kwargs)
 
@@ -204,6 +230,7 @@ class GcsEvidenceStorage:
 def build_gcs_evidence_storage(settings: Any, *, environ: dict[str, str] | None = None) -> GcsEvidenceStorage:
     """From settings. Makes no network call: credentials and the bucket are created on the first storage operation."""
     refuse_key_file_credentials(environ)
+    refuse_key_in_production(settings.app_env, environ)
     bucket = (settings.evidence_gcs_bucket or "").strip()
     signer = (settings.evidence_gcs_signer_email or "").strip()
     if not valid_bucket_name(bucket) or not SERVICE_ACCOUNT_EMAIL.fullmatch(signer):

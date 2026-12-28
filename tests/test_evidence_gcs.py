@@ -421,3 +421,14 @@ def test_kyc_gcs_settings_and_production_refusal() -> None:
             production_settings(kyc_storage_provider=provider, kyc_gcs_bucket="ecohomely-test-kyc",
                                 kyc_local_dir="x", kyc_retention_days=30)
     assert _storage_errors(ok, True, environ={})[1:] == []  # gcs KYC itself is not a config_check error
+
+
+def test_a_key_from_the_environment_is_refused_in_production_and_never_echoed() -> None:
+    from app.evidence.gcs import KEY_JSON_ENV, _key_credentials, refuse_key_in_production
+
+    refuse_key_in_production("development", {KEY_JSON_ENV: "{}"})
+    with pytest.raises(ForbiddenStorageCredential):
+        refuse_key_in_production("production", {KEY_JSON_ENV: "{}"})
+    with pytest.raises(ForbiddenStorageCredential) as refused:
+        _key_credentials('{"private_key": "not-a-real-key"}')
+    assert "not-a-real-key" not in str(refused.value)

@@ -11,7 +11,7 @@ not, on its own, the encryption the KYC design requires."""
 from collections.abc import Callable
 from typing import Any
 
-from app.evidence.gcs import LazyGcs, refuse_key_file_credentials, valid_bucket_name
+from app.evidence.gcs import LazyGcs, refuse_key_file_credentials, refuse_key_in_production, valid_bucket_name
 from app.kyc.storage import INCOMING_PREFIX, STORED_PREFIX, KycStorageUnavailable
 
 
@@ -79,6 +79,7 @@ class GcsKycStorage:
 def build_gcs_kyc_storage(settings: Any, *, environ: dict[str, str] | None = None) -> GcsKycStorage:
     """From settings; no network call (the bucket handle is created on first use)."""
     refuse_key_file_credentials(environ)
+    refuse_key_in_production(settings.app_env, environ)
     bucket = (settings.kyc_gcs_bucket or "").strip()
     if not valid_bucket_name(bucket):
         raise RuntimeError("KYC_GCS_BUCKET is required for KYC_STORAGE_PROVIDER=gcs.")
