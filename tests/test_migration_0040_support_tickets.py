@@ -62,4 +62,6 @@ def test_downgrade_without_tickets_restores_and_with_a_ticket_is_refused(url: st
     with pytest.raises(Exception, match="Refusing to downgrade 0040"):
         command.downgrade(config, PREVIOUS)
     assert {"support_tickets", "ticket_messages"} <= set(inspect(create_engine(url)).get_table_names())
-    assert create_engine(url).connect().execute(text("SELECT COUNT(*) FROM support_tickets")).scalar() == 1
+    # Close the connection: left open, it holds a lock that blocks the fixture's DROP TABLE on PostgreSQL.
+    with create_engine(url).connect() as connection:
+        assert connection.execute(text("SELECT COUNT(*) FROM support_tickets")).scalar() == 1
