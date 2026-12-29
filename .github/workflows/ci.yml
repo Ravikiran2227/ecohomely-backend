@@ -34,7 +34,7 @@ jobs:
   test:
     name: tests, migrations and configuration
     runs-on: ubuntu-24.04
-    timeout-minutes: 105
+    timeout-minutes: 115
     permissions:
       contents: read
     services:
@@ -92,9 +92,15 @@ jobs:
       # Applying every migration to the disposable PostgreSQL (and the downgrade
       # guards) is also part of the suite: tests/test_*migration*.py, test_append_only_audit.py.
       - name: Test suite (SQLite + disposable PostgreSQL)
-        timeout-minutes: 80
+        timeout-minutes: 90
+        env:
+          # A migration test that waits on a lock left by another connection fails
+          # with the blocked statement instead of hanging until the step times out.
+          PGOPTIONS: -c lock_timeout=120s
+        # A test still running after 10 minutes prints every thread's stack and stops the run.
         run: >-
           python -m pytest -q -p no:cacheprovider -rs
+          -o faulthandler_timeout=600 -o faulthandler_exit_on_timeout=true
           --junitxml="$REPORTS_DIR/pytest-junit.xml" -o junit_family=xunit2
       - name: No PostgreSQL test was skipped for lack of a database
         if: ${{ !cancelled() }}
