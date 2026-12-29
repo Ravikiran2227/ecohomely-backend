@@ -107,6 +107,10 @@ APPROVED_WORKER_MONEY_TABLES = {"earning_entries", "payout_holds", "payout_week_
                                 "payout_line_entries",  # T2 (REVIEW_S1 H1, 0043): entry -> line links; holds no amount
                                 "refund_requests"}  # T-M3 (contract E-95): a two-person REQUEST to refund; it pays nothing itself
 
+# Owner, 28 Dec 2026: customer tips go to the ECOHOMELY account and on to the partner in full; partners ask to withdraw
+# and staff approve and send the money. Routes exist only with INSTANT_WALLET_ENABLED (tests/test_wallet.py).
+APPROVED_WALLET_TABLES = {"job_tips", "partner_bank_accounts", "partner_withdrawals"}
+
 
 def _columns() -> list[tuple[str, Column]]:  # type: ignore[type-arg]
     return [(table.name, column) for table in Base.metadata.tables.values() for column in table.columns]
@@ -115,14 +119,14 @@ def _columns() -> list[tuple[str, Column]]:  # type: ignore[type-arg]
 def test_no_table_or_column_holds_money() -> None:
     """Only the Owner-approved Cycle 2 money exists: the four payment tables
     and the job's frozen price / cancellation fee. Nothing else."""
-    tables = {name for name in Base.metadata.tables if FINANCIAL.search(name)}
+    tables = {name for name in Base.metadata.tables if FINANCIAL.search(name) and name not in APPROVED_WALLET_TABLES}
     assert tables == APPROVED_TABLES | APPROVED_WORKER_MONEY_TABLES, REASON
     columns = [f"{table}.{column.name}" for table, column in _columns()
-               if table not in APPROVED_TABLES | APPROVED_WORKER_MONEY_TABLES and FINANCIAL.search(column.name)]
+               if table not in APPROVED_TABLES | APPROVED_WORKER_MONEY_TABLES | APPROVED_WALLET_TABLES and FINANCIAL.search(column.name)]
     assert set(columns) <= ({f"jobs.{name}" for name in APPROVED_JOB_COLUMNS}
                             | {f"extra_work_items.{name}" for name in APPROVED_EXTRA_WORK_COLUMNS}
                             | APPROVED_EARLIER_MONEY_COLUMNS), REASON
-    assert [f"{t}.{c.name}" for t, c in _columns() if t not in APPROVED_WORKER_MONEY_TABLES
+    assert [f"{t}.{c.name}" for t, c in _columns() if t not in APPROVED_WORKER_MONEY_TABLES | APPROVED_WALLET_TABLES
             and f"{t}.{c.name}" not in APPROVED_EARLIER_MONEY_COLUMNS
             and (WORKER_MONEY.search(c.name) or WORKER_MONEY.search(t))] == [], REASON
     # Every approved earlier column must still exist (a stale entry would silently widen the guard).

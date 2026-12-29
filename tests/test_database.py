@@ -103,6 +103,7 @@ def test_base_metadata_uses_naming_convention_and_only_domain_tables() -> None:
         "job_location_points", "job_share_links", "job_share_views",  # T-M2b (0038)
         "job_ratings", "refund_requests",  # T-M3 (0039)
         "support_tickets", "ticket_messages",  # T-I (0040)
+        "job_messages", "job_tips", "partner_bank_accounts", "partner_withdrawals",  # job room (0065) and wallet (0066)
         "consent_erasure_requests", "payout_hold_proposals",  # T2 G4 / 10I (0041)
         "payout_line_entries", "contact_reveal_grants",  # T2 REVIEW_S1 H1 / H5 (0043)
         "worker_teams", "worker_team_members", "worker_team_invites", "subscription_orders",  # T S1-T3 (0044)
