@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import select
 
 from app.activation import service as activation
@@ -252,6 +252,12 @@ class DocumentDecisionBody(BaseModel):
 
     decision: Literal["verified", "rejected"]
     reason_code: ReasonCode | None = None
+
+    @field_validator("decision", mode="before")
+    @classmethod
+    def _console_word(cls, value: Any) -> Any:
+        """The deployed admin console sends "approved" for a verified document; normalised before any check reads it."""
+        return "verified" if value == "approved" else value
 
 
 @staff_router.post("/worker-applications/{application_id}/documents/{doc_type}/decision",
