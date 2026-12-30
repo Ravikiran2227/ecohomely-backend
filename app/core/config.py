@@ -475,11 +475,11 @@ class Settings(BaseSettings):
     @field_validator("instant_kyc_required_documents")
     @classmethod
     def _kyc_documents_known(cls, value: str) -> str:
-        known = {"aadhaar", "pan", "bank", "photo"}
+        known = {"aadhaar", "pan", "bank", "photo", "police", "tool_kit"}
         listed = [v.strip() for v in value.split(",") if v.strip()]
         if not listed or any(v not in known for v in listed):
             raise ValueError("INSTANT_KYC_REQUIRED_DOCUMENTS must list document types among aadhaar, pan, bank, "
-                             "photo")
+                             "photo, police, tool_kit")
         return ",".join(listed)
 
     @model_validator(mode="after")

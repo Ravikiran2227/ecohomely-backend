@@ -29,6 +29,8 @@ class DocumentType(StrEnum):
     PAN = "pan"
     BANK = "bank"
     PHOTO = "photo"
+    POLICE = "police"  # police verification certificate (0068)
+    TOOL_KIT = "tool_kit"  # photo of the safety and tool kit (0068)
 
 
 class DocumentStatus(StrEnum):
@@ -76,6 +78,9 @@ class WorkerApplication(Base):
     requested_pincodes: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     # S1-T3 (E-03, migration 0044): `solo` or `team` as the partner declared it; null = solo (earlier applications).
     partner_type: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    # 0068: what the partner says about their experience; optional, shown to Operations.
+    experience_years: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    about: Mapped[str | None] = mapped_column(String(200), nullable=True)
     approved_pincodes: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     decision_reason: Mapped[str | None] = mapped_column(Text, nullable=True)

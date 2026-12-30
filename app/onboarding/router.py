@@ -63,6 +63,9 @@ class ApplicationRequest(BaseModel):
     # S1-T3 (E-03, PROPOSED R1 section 2; additive, optional): `solo` (default) or `team`; changeable before gate 3
     # through `PUT /worker/applications/me/partner-type`.
     partner_type: Literal["solo", "team"] | None = None
+    # 0068 (additive, optional): years of experience and a short description of the partner's work.
+    experience_years: Annotated[int, Field(ge=0, le=60)] | None = None
+    about: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
 
 
 class DocumentRequest(BaseModel):
@@ -119,6 +122,8 @@ class ApplicationResponse(_Times):
     requested_pincodes: list[str] = []
     approved_pincodes: list[str] = []
     partner_type: str = "solo"  # S1-T3 (E-03): null in the store = solo
+    experience_years: int | None = None
+    about: str | None = None
     decision_reason: str | None
     worker_id: str | None
     required_documents: list[str]
@@ -132,6 +137,7 @@ class ApplicationResponse(_Times):
                    service_categories=list(a.service_categories), preferred_area=a.preferred_area,
                    home_pincode=a.home_pincode, requested_pincodes=list(a.requested_pincodes or []),
                    approved_pincodes=list(a.approved_pincodes or []), partner_type=a.partner_type or "solo",
+                   experience_years=a.experience_years, about=a.about,
                    decision_reason=a.decision_reason, worker_id=a.worker_id, required_documents=list(required),
                    documents=[DocumentResponse.of(d) for d in docs], submitted_at=a.created_at, updated_at=a.updated_at)
 
@@ -188,6 +194,9 @@ def apply(body: ApplicationRequest, request: Request, applicant: CurrentApplican
     application = service.submit(db, applicant, name=body.name, service_categories=body.service_categories,
                                  preferred_area=body.preferred_area, now=now, home_pincode=body.home_pincode,
                                  requested_pincodes=body.requested_pincodes)
+    application.experience_years = body.experience_years
+    application.about = body.about or None
+    db.flush()
     if body.partner_type == "team":  # S1-T3 (E-03): stored only when not the default
         application.partner_type = "team"
         db.flush()
