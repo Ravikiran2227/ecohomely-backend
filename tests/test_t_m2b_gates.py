@@ -218,6 +218,11 @@ def test_roles_and_departments(client: TestClient, db: Database) -> None:
     assert listed["total"] == 1 and "phone" not in listed["items"][0]
     detail = client.get(base, headers=who("vo1")).json()
     assert detail["phone"].startswith("******") and len(detail["phone"]) == 10  # masked to the last 4
+    # the Training Officer sees the list and the masked application, but no document file
+    assert client.get(f"{API}/operations/worker-applications", headers=who("tr1")).json()["total"] == 1
+    assert client.get(base, headers=who("tr1")).json()["phone"].startswith("******")
+    file = client.get(f"{base}/documents/aadhaar/file", headers=who("tr1"))
+    assert file.status_code == 403 and reason(file) == "role_required"
     # a DH acts only as head of D11 (verification) / D4 (activation) / D2 (gate 1)
     assert client.get(base, headers=who("dh2")).status_code == 403  # heads D2, not D11
     assert client.get(base, headers=who("dh11")).status_code == 200
