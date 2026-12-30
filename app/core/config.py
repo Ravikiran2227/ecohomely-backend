@@ -112,6 +112,9 @@ class Settings(BaseSettings):
     # UAT ONLY (owner, 22 Dec 2026): staff sign in with e-mail and password, no second factor. Off by default; accepted
     # only outside production and only with the development Firebase project.
     staff_password_only_enabled: bool = False
+    # Console "Add staff member": a service account key (JSON) of the staff Firebase project with the Firebase
+    # Authentication Admin role. A secret: set it only in the hosting environment. Unset = the route answers 503.
+    staff_admin_firebase_key: SecretStr | None = None
     # T2-M3 (handover 10G): production accepts Firebase staff sign-in only when explicitly enabled, with revocation
     # checks on (credentials with Firebase Authentication read access, used lazily), the production project, and
     # Microsoft Entra configured as well (Entra stays accepted for Instant Ops until S2).

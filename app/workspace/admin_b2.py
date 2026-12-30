@@ -1,8 +1,10 @@
 """C1 section 3 T item 3, parity batch B2 (OLD_ADMIN_PARITY PM-03 staff admin, PM-26 exports). Staff realm only.
 
-PM-03 staff and roles admin (heads stay with T2's `/operations/staff/department-head-proposals`; invite, unlock and
-MFA reset live in the Firebase staff realm, not in 05):
+PM-03 staff and roles admin (heads stay with T2's `/operations/staff/department-head-proposals`; unlock and MFA reset
+live in the Firebase staff realm, not in 05):
     GET  /operations/staff-admin/members?q=&active=&role=&department=     SA, AU
+    POST /operations/staff-admin/members {email, display_name, role, reason_code, note?}    SA: creates the sign-in
+         account and the staff record with NO role, and proposes the role (a different SA approves it below)
     GET  /operations/staff-admin/members/{staff_id}                        SA, AU (grants, pending proposal, history)
     POST /operations/staff-admin/members/{staff_id}/disable {reason_code, note?}    SA, one person (safety); never
          yourself, never the last active SA
@@ -37,11 +39,13 @@ from sqlalchemy.orm import Session
 
 from app.audit.models import StaffAuditEvent
 from app.audit.service import record as audit
+from app.auth.firebase_staff import staff_tenant
 from app.auth.staff_roles import StaffActor, require_staff_role
 from app.core.clock import Now
 from app.core.errors import ApiError, ErrorCode
 from app.service_area.router import _refusals_roll_back
 from app.staff import service as staff_service
+from app.staff.directory import DirectoryUnavailable, EmailInUse, FirebaseStaffDirectory
 from app.staff.departments import FIREBASE_TENANT_PREFIX, LOCAL_TENANT, combination_problem
 from app.staff.models import Department, StaffDepartmentAssignment, StaffMember, StaffRoleGrant
 from app.staff.models import StaffRole as R
@@ -180,6 +184,67 @@ def _member(db: Session, staff_id: str) -> StaffMember:
     if member is None:
         raise _fail(ErrorCode.NOT_FOUND, "No such staff member.", "staff_unknown")
     return member
+
+
+class AddStaffBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, max_length=254,
+                                            pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+    role: R
+    reason_code: Code
+    note: Note | None = None
+
+
+def _directory(request: Request) -> Any:
+    state = request.app.state
+    if getattr(state, "staff_directory", None) is None:
+        key = state.settings.staff_admin_firebase_key
+        project = (state.settings.staff_firebase_project_id or "").strip()
+        if key is None or not project:
+            raise DirectoryUnavailable
+        state.staff_directory = FirebaseStaffDirectory(project, key.get_secret_value())
+    return state.staff_directory
+
+
+@router.post("/staff-admin/members", status_code=201)
+def add_member(body: AddStaffBody, request: Request, actor: AnyStaff, db: DbSession, now: Now) -> dict[str, Any]:
+    """A new person: no access until a second SA approves the proposed role. The e-mail is neither stored nor audited."""
+    with _refusals_roll_back(db):
+        _need(R.SA in actor.roles, "Only SA adds staff members.")
+        _no_contact(body.display_name, "display_name")
+        _no_contact(body.note, "note")
+        if body.role not in GRANTABLE:
+            raise _fail(ErrorCode.CONFLICT, "Legacy roles are not granted.", "role_not_grantable")
+        project = (request.app.state.settings.staff_firebase_project_id or "").strip()
+        try:
+            uid, password_email = _directory(request).ensure_staff_account(body.email, body.display_name)
+        except EmailInUse:
+            raise _fail(ErrorCode.CONFLICT, "This e-mail belongs to a customer or partner account; use another.",
+                        "email_in_use") from None
+        except DirectoryUnavailable:
+            raise _fail(ErrorCode.UNAVAILABLE, "Adding staff is not set up or Firebase is unavailable.",
+                        "staff_invite_unavailable") from None
+        tenant = staff_tenant(project)
+        existing = db.scalar(select(StaffMember).where(StaffMember.entra_tenant_id == tenant,
+                                                       StaffMember.entra_object_id == uid))
+        if existing is not None and (not existing.active or _held(db, existing.id)):
+            raise _fail(ErrorCode.CONFLICT, "This person is already a staff member; change their roles instead.",
+                        "already_staff")
+        m = staff_service.upsert_staff_member(db, tenant, uid, body.display_name)
+        row = StaffAccessProposal(staff_id=m.id, action="grant_role", role=body.role.value, department=None,
+                                  reason_code=body.reason_code, note=body.note, state="pending",
+                                  proposed_by=actor.subject, proposed_at=now)
+        try:
+            with db.begin_nested():
+                db.add(row)
+                db.flush()
+        except IntegrityError:
+            raise _fail(ErrorCode.CONFLICT, "This person already has an open access proposal.",
+                        "proposal_pending") from None
+        audit(db, kind="staff.added", actor=actor.subject, subject=f"staff:{m.id}", now=now, roles=_roles(actor),
+              department="D12", reason_code=body.reason_code, after={"proposal": f"sp-{row.id}", "role": body.role.value})
+        return {"staff_id": m.id, "proposal": _proposal(row), "password_email": password_email}
 
 
 @router.get("/staff-admin/members/{staff_id}")

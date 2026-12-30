@@ -14,6 +14,7 @@ from sqlalchemy import delete, select
 from app.audit.models import StaffAuditEvent
 from app.customers.models import Customer
 from app.db.session import Database
+from app.staff.directory import EmailInUse
 from app.staff.models import StaffDepartmentAssignment, StaffMember, StaffRoleGrant
 from app.workspace import admin_b2
 from app.workspace.parity_models import ExportRequest
@@ -195,3 +196,36 @@ def test_jobs_and_partners_exports(client: TestClient) -> None:
     assert "Ravi K." in text and "9123456780" not in text
     assert reason(client.post(f"{OPS}/exports", headers=who("pm1"),
                               json={"dataset": "regular_bookings", "purpose_code": "x"})) == "department_scope"
+
+
+class _Directory:
+    def __init__(self, fail: type[Exception] | None = None) -> None:
+        self.fail = fail
+
+    def ensure_staff_account(self, email: str, display_name: str) -> tuple[str, str]:
+        if self.fail is not None:
+            raise self.fail
+        return "uid-" + email.split("@")[0], "sent"
+
+
+def test_add_staff_member_gives_no_access_until_a_second_sa_approves(client: TestClient, db: Database) -> None:
+    body = {"email": "new.trainer@example.test", "display_name": "New Trainer", "role": "tr", "reason_code": "joined"}
+    post = lambda by, **more: client.post(f"{ADMIN}/members", headers=who(by), json={**body, **more})  # noqa: E731
+    assert reason(post("au1")) == "department_scope"
+    assert reason(post("sa1")) == "staff_invite_unavailable"  # no key configured
+    client.app.state.settings.staff_firebase_project_id = "demo-ecohomely"
+    client.app.state.staff_directory = _Directory(EmailInUse)
+    assert reason(post("sa1")) == "email_in_use"
+    client.app.state.staff_directory = _Directory()
+    added = post("sa1")
+    assert added.status_code == 201, added.text
+    staff_id, item = added.json()["staff_id"], added.json()["proposal"]["id"]
+    assert client.get(f"{ADMIN}/members/{staff_id}", headers=who("sa1")).json()["roles"] == []
+    assert reason(post("sa1")) == "proposal_pending"
+    assert reason(_decide(client, "sa1", item)) == "two_person_rule"
+    assert _decide(client, "sa2", item).status_code == 200
+    assert client.get(f"{ADMIN}/members/{staff_id}", headers=who("sa1")).json()["roles"] == ["tr"]
+    assert reason(post("sa1")) == "already_staff"
+    with db.session_factory() as s:
+        events = s.scalars(select(StaffAuditEvent).where(StaffAuditEvent.subject == f"staff:{staff_id}")).all()
+    assert "example.test" not in str([(e.after, e.before) for e in events])
