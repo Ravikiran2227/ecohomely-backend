@@ -123,6 +123,10 @@ def create_order(db: Session, provider: PaymentProvider, *, subject: str, plan: 
     return order
 
 
+def is_past(value: datetime, now: datetime) -> bool:
+    return _aware(value) <= _aware(now)
+
+
 # --- E-148 and the webhook --------------------------------------------------------------------------------------
 
 
@@ -202,6 +206,9 @@ def verify(db: Session, provider: PaymentProvider, *, subject: str, order_id: st
         raise ApiError(ErrorCode.VALIDATION, "Request validation failed.", details=[{
             "loc": ["body", "signature"], "msg": "The payment signature is not valid.", "type": "signature_invalid"}])
     if order.status == OrderStatus.CAPTURED.value:
+        # Cashfree's client names only the order; the webhook may already have captured the real payment id.
+        if provider.name == "cashfree" and provider_payment_id == order.provider_order_id:
+            return Verification(order, "duplicate")
         return capture(db, order, provider_payment_id, now, settings, "client")
     if order.status == OrderStatus.CREATED.value and _aware(order.expires_at) <= _aware(now):
         pass  # the provider is still asked: money taken after expiry still activates (module rules)

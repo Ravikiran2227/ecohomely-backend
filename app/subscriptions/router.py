@@ -27,6 +27,7 @@ from app.gates import service as gates
 from app.gates.models import WorkerSubscription
 from app.idempotency.service import run_once
 from app.onboarding.identity import CurrentApplicant
+from app.payments.provider import PaymentProviderError
 from app.payments.router import Provider
 from app.service_area.router import _refusals_roll_back
 from app.staff.models import Department
@@ -52,12 +53,12 @@ def _iso(value: datetime | None) -> str | None:
     return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone(UTC).isoformat()
 
 
-def _order_view(order: SubscriptionOrder, provider_key_id: str) -> dict[str, Any]:
+def _order_view(order: SubscriptionOrder, provider: Any) -> dict[str, Any]:
     return {"order_id": order.id, "plan": order.plan, "provider_order_id": order.provider_order_id,
             "amount_minor": order.amount_minor, "currency": order.currency, "status": order.status,
             "expires_at": _iso(order.expires_at),
             # CR-A11d: what the checkout needs (as E-43)
-            "checkout": {"key_id": provider_key_id, "order_id": order.provider_order_id,
+            "checkout": {"provider": provider.name, "key_id": provider.key_id, "order_id": order.provider_order_id,
                          "amount_minor": order.amount_minor}}
 
 
@@ -84,13 +85,32 @@ def create_order(request: Request, key: IdempotencyKey, applicant: CurrentApplic
         if settings.instant_gates_enforced:
             gates.ensure_gates_passed(db, applicant.uid, 4, now, required_documents=settings.kyc_required_documents)
         order = service.create_order(db, provider, subject=applicant.uid, plan=plan, now=now, settings=settings)
-        return 201, _order_view(order, provider.key_id)
+        return 201, _order_view(order, provider)
 
     with _refusals_roll_back(db):
         code, payload, replayed = run_once(db, scope="worker.subscription.order", actor=applicant.uid, key=key,
                                            body={"plan": plan}, now=now, produce=produce)
     response.status_code = 200 if replayed else code
     return payload
+
+
+@partner_router.get("/orders/{order_id}/session")
+def order_session(order_id: str, applicant: CurrentApplicant, db: DbSession, now: Now,
+                  provider: Provider) -> dict[str, Any]:
+    """Cashfree only: the `payment_session_id` of the partner's own order that still awaits payment (404 for other
+    providers, unknown or another partner's order; 409 when it no longer awaits payment). Fetched, never stored."""
+    session_for = getattr(provider, "checkout_session", None)
+    order = db.get(SubscriptionOrder, order_id) if session_for is not None else None
+    if order is None or order.auth_subject != applicant.uid:
+        raise ApiError(ErrorCode.NOT_FOUND, "Order not found.", details={"reason": "order_not_found"})
+    if order.status != OrderStatus.CREATED.value or service.is_past(order.expires_at, now):
+        raise ApiError(ErrorCode.CONFLICT, "This order no longer awaits payment.", details={"reason": "order_expired"})
+    try:
+        session = session_for(order.provider_order_id)
+    except PaymentProviderError:
+        raise ApiError(ErrorCode.UNAVAILABLE, "The payment service is unavailable; try again shortly.") from None
+    return {"provider": provider.name, "provider_order_id": order.provider_order_id, "payment_session_id": session,
+            "environment": getattr(provider, "environment", "")}
 
 
 class VerifyBody(BaseModel):

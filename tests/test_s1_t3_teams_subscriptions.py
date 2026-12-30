@@ -400,7 +400,7 @@ def test_the_order_amount_is_the_configured_price(client: TestClient, db: Databa
     order = created.json()
     assert (order["amount_minor"], order["currency"], order["status"], order["plan"]) == (SOLO_PRICE, "INR",
                                                                                            "created", "solo")
-    assert order["checkout"] == {"key_id": "mock_key_id", "order_id": order["provider_order_id"],
+    assert order["checkout"] == {"provider": "mock", "key_id": "mock_key_id", "order_id": order["provider_order_id"],
                                  "amount_minor": SOLO_PRICE}
     assert _order(client, 1, 3).status_code == 200  # replay
     reused = _order(client, 1, 4)
