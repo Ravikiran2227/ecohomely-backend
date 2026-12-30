@@ -289,6 +289,9 @@ class Settings(BaseSettings):
     team_invite_ttl_hours: int = Field(default=72, ge=1, le=30 * 24)
     team_payee_mode: Literal["member"] = "member"  # OPEN (owner + accountant): only `member` is built
     subscription_billing_enabled: bool = False
+    # TEST ONLY: partner subscriptions use the mock provider while other payments keep PAYMENT_PROVIDER. Nothing is
+    # charged and the mock signature key is public, so it is refused when APP_ENV=production.
+    subscription_mock_payments: bool = False
     subscription_price_solo_minor: int = Field(default=99_900, ge=1)
     subscription_price_team_minor: int = Field(default=399_900, ge=1)
     subscription_period_days: int = Field(default=365, ge=1, le=3 * 365)
@@ -862,6 +865,8 @@ class Settings(BaseSettings):
         default `mock` is not wired to anything yet, so an existing
         production configuration still starts; `build_payment_provider`
         refuses to build the mock there.) Values are never echoed."""
+        if self.app_env == "production" and self.subscription_mock_payments:
+            raise ValueError("SUBSCRIPTION_MOCK_PAYMENTS is refused when APP_ENV=production")
         if self.payment_provider == "razorpay":
             missing = [name for name, value in (
                 ("RAZORPAY_KEY_ID", self.razorpay_key_id),

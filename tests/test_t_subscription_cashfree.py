@@ -3,12 +3,14 @@ The provider transport is a fake; no network."""
 
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from app.db.session import Database
 from app.payments.provider import CashfreePaymentProvider
 from tests.gates_support import API, applicant
-from tests.test_s1_t3_teams_subscriptions import _order, _partner, client, clock, db  # noqa: F401  (fixtures)
+from tests.test_s1_t3_teams_subscriptions import _order, _partner, _pay, client, clock, db  # noqa: F401  (fixtures)
 
 
 class Cashfree:
@@ -66,3 +68,24 @@ def test_no_session_without_cashfree(client: TestClient, db: Database) -> None: 
     order = _order(client, 1, 1).json()
     assert client.get(f"{API}/worker/subscription/orders/{order['order_id']}/session",
                       headers=applicant(1)).status_code == 404
+
+
+def test_mock_switch_keeps_cashfree_for_everything_else(client: TestClient, db: Database) -> None:  # noqa: F811
+    cashfree = Cashfree()
+    client.app.state.payment_provider = CashfreePaymentProvider("app-id", "test-secret-not-real", "sandbox",
+                                                                transport=cashfree)
+    _partner(client, db, 1, "verify")
+    old = _order(client, 1, 1).json()  # left open on Cashfree
+    client.app.state.settings.subscription_mock_payments = True
+    order = _order(client, 1, 2).json()
+    assert order["checkout"]["provider"] == "mock" and order["order_id"] != old["order_id"]
+    paid = _pay(client, 1, order)
+    assert paid.json()["outcome"] == "captured" and paid.json()["subscription"]["status"] == "active"
+    assert list(cashfree.orders) == [old["provider_order_id"]]  # nothing more went to Cashfree
+
+
+def test_mock_switch_is_refused_in_production() -> None:
+    settings = Settings.model_construct(app_env="production", payment_provider="cashfree",
+                                        subscription_mock_payments=True)
+    with pytest.raises(ValueError, match="SUBSCRIPTION_MOCK_PAYMENTS"):
+        settings._payment_provider_fails_closed()

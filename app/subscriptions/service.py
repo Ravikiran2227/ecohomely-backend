@@ -78,9 +78,10 @@ def view(db: Session, subject: str, now: datetime, settings: Any) -> dict[str, A
 # --- E-147 ------------------------------------------------------------------------------------------------------
 
 
-def _open_order(db: Session, subject: str, plan: str, now: datetime) -> SubscriptionOrder | None:
+def _open_order(db: Session, subject: str, plan: str, provider_name: str, now: datetime) -> SubscriptionOrder | None:
     for order in db.scalars(select(SubscriptionOrder).where(
             SubscriptionOrder.auth_subject == subject, SubscriptionOrder.plan == plan,
+            SubscriptionOrder.provider == provider_name,  # an order of another provider cannot be paid here
             SubscriptionOrder.status == OrderStatus.CREATED.value).order_by(SubscriptionOrder.created_at.desc())):
         if _aware(order.expires_at) > _aware(now):
             return order
@@ -102,7 +103,7 @@ def create_order(db: Session, provider: PaymentProvider, *, subject: str, plan: 
             "reason": "renewal_not_open",
             "renewable_from": _iso(_aware(current.expires_at)
                                    - timedelta(days=settings.subscription_renewal_window_days))})
-    existing = _open_order(db, subject, plan, now)
+    existing = _open_order(db, subject, plan, provider.name, now)
     if existing is not None:
         return existing
     order_id = f"sord-{uuid4().hex[:20]}"

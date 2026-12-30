@@ -27,7 +27,7 @@ from app.gates import service as gates
 from app.gates.models import WorkerSubscription
 from app.idempotency.service import run_once
 from app.onboarding.identity import CurrentApplicant
-from app.payments.provider import PaymentProviderError
+from app.payments.provider import MockPaymentProvider, PaymentProvider, PaymentProviderError
 from app.payments.router import Provider
 from app.service_area.router import _refusals_roll_back
 from app.staff.models import Department
@@ -40,6 +40,14 @@ from app.workers.dependencies import DbSession
 IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", pattern=IDEMPOTENCY_KEY_PATTERN)]
 ProviderId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Signature = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
+
+
+def _provider(request: Request, provider: Provider) -> PaymentProvider:
+    """The configured provider, or the mock while SUBSCRIPTION_MOCK_PAYMENTS (test only; refused in production)."""
+    return MockPaymentProvider() if request.app.state.settings.subscription_mock_payments else provider
+
+
+SubscriptionProvider = Annotated[PaymentProvider, Depends(_provider)]
 MONEY_FIELDS = frozenset({"amount", "amount_minor", "price", "price_minor", "currency", "status", "total_minor"})
 
 partner_router = APIRouter(prefix="/worker/subscription", tags=["subscriptions"])
@@ -75,7 +83,7 @@ def _plan_body(body: Annotated[dict[str, Any], Body()]) -> Literal["solo", "team
 
 @partner_router.post("/orders", status_code=201)
 def create_order(request: Request, key: IdempotencyKey, applicant: CurrentApplicant, db: DbSession, now: Now,
-                 provider: Provider, response: Response, body: Annotated[dict[str, Any], Body()]) -> dict[str, Any]:
+                 provider: SubscriptionProvider, response: Response, body: Annotated[dict[str, Any], Body()]) -> dict[str, Any]:
     """E-147: 201 the order (an open order of the same plan is answered again); 403 `team_owner_only`; 409
     `gate_order` (gates 1-3), `renewal_not_open`; 422 `amount_not_allowed`, `plan_unknown`, `plan_not_allowed`; 503."""
     settings = request.app.state.settings
@@ -96,7 +104,7 @@ def create_order(request: Request, key: IdempotencyKey, applicant: CurrentApplic
 
 @partner_router.get("/orders/{order_id}/session")
 def order_session(order_id: str, applicant: CurrentApplicant, db: DbSession, now: Now,
-                  provider: Provider) -> dict[str, Any]:
+                  provider: SubscriptionProvider) -> dict[str, Any]:
     """Cashfree only: the `payment_session_id` of the partner's own order that still awaits payment (404 for other
     providers, unknown or another partner's order; 409 when it no longer awaits payment). Fetched, never stored."""
     session_for = getattr(provider, "checkout_session", None)
@@ -122,7 +130,7 @@ class VerifyBody(BaseModel):
 
 @partner_router.post("/orders/{order_id}/verify")
 def verify_order(order_id: str, body: VerifyBody, request: Request, applicant: CurrentApplicant, db: DbSession,
-                 now: Now, provider: Provider) -> dict[str, Any]:
+                 now: Now, provider: SubscriptionProvider) -> dict[str, Any]:
     """E-148: 200 `{outcome: captured|duplicate|capture_pending|failed, subscription}`; 404 `order_not_found`; 409
     `payment_mismatch` / `amount_mismatch` (nothing activated); 422 `signature_invalid` (logged); 503."""
     settings = request.app.state.settings
