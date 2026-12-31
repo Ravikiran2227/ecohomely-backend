@@ -207,6 +207,9 @@ class _Directory:
             raise self.fail
         return "uid-" + email.split("@")[0], "sent"
 
+    def emails(self, uids: list[str]) -> dict[str, str]:
+        return {u: u.removeprefix("uid-") + "@example.test" for u in uids if u.startswith("uid-")}
+
 
 def test_add_staff_member_gives_no_access_until_a_second_sa_approves(client: TestClient, db: Database) -> None:
     body = {"email": "new.trainer@example.test", "display_name": "New Trainer", "role": "tr", "reason_code": "joined"}
@@ -226,6 +229,8 @@ def test_add_staff_member_gives_no_access_until_a_second_sa_approves(client: Tes
     assert _decide(client, "sa2", item).status_code == 200
     assert client.get(f"{ADMIN}/members/{staff_id}", headers=who("sa1")).json()["roles"] == ["tr"]
     assert reason(post("sa1")) == "already_staff"
+    listed = client.get(f"{ADMIN}/members", headers=who("sa1")).json()["items"]
+    assert [m["email"] for m in listed if m["staff_id"] == staff_id] == ["new.trainer@example.test"]
     with db.session_factory() as s:
         events = s.scalars(select(StaffAuditEvent).where(StaffAuditEvent.subject == f"staff:{staff_id}")).all()
     assert "example.test" not in str([(e.after, e.before) for e in events])

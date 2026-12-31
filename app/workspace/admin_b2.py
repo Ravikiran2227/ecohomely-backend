@@ -150,8 +150,21 @@ def _member_rows(db: Session, members: list[StaffMember], now: datetime) -> list
             for m in members]
 
 
+def _emails(request: Request, members: list[StaffMember]) -> dict[str, str]:
+    """staff id -> sign-in e-mail, read from the staff sign-in project (never stored here). Empty when the server has no
+    key or the read fails: the list itself must not depend on it."""
+    uids = {m.entra_object_id: m.id for m in members if _realm(m) == "firebase"}
+    if not uids:
+        return {}
+    try:
+        found = _directory(request).emails(list(uids))
+    except DirectoryUnavailable:
+        return {}
+    return {uids[uid]: email for uid, email in found.items() if uid in uids}
+
+
 @router.get("/staff-admin/members")
-def members(actor: AnyStaff, db: DbSession, now: Now, q: Annotated[str | None, Query(min_length=1, max_length=64)] = None,
+def members(request: Request, actor: AnyStaff, db: DbSession, now: Now, q: Annotated[str | None, Query(min_length=1, max_length=64)] = None,
             active: bool | None = None, role: R | None = None,
             department: Department | None = None, limit: Limit = 50, offset: Offset = 0) -> dict[str, Any]:
     _admin_reader(actor)
@@ -168,7 +181,9 @@ def members(actor: AnyStaff, db: DbSession, now: Now, q: Annotated[str | None, Q
             StaffDepartmentAssignment.department == department.value)))
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     page = list(db.scalars(query.order_by(StaffMember.display_name, StaffMember.id).limit(limit).offset(offset)))
-    return {"items": _member_rows(db, page, now), "limit": limit, "offset": offset, "total": total,
+    emails = _emails(request, page)
+    items = [{**row, "email": emails.get(row["staff_id"])} for row in _member_rows(db, page, now)]
+    return {"items": items, "limit": limit, "offset": offset, "total": total,
             "has_more": offset + limit < total}
 
 

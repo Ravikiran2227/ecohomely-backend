@@ -28,6 +28,9 @@ class StaffDirectory(Protocol):
         """(uid, password e-mail: `sent` | `not_sent` | `not_needed`) of the staff account for this address, created or
         prepared as needed."""
 
+    def emails(self, uids: list[str]) -> dict[str, str]:
+        """uid -> sign-in e-mail, for the accounts that exist (read only, for the Super Admin's staff list)."""
+
 
 class FirebaseStaffDirectory:
     def __init__(self, project_id: str, key_json: str) -> None:
@@ -59,6 +62,19 @@ class FirebaseStaffDirectory:
             return "sent" if reply.status_code == 200 else "not_sent"
         except Exception:  # noqa: BLE001 - nothing about the address or the key may reach a log
             return "not_sent"
+
+    def emails(self, uids: list[str]) -> dict[str, str]:
+        import google.auth.exceptions
+        from firebase_admin import auth, exceptions
+
+        try:
+            found: dict[str, str] = {}
+            for start in range(0, len(uids), 100):  # Firebase reads at most 100 accounts at once
+                batch = [auth.UidIdentifier(u) for u in uids[start:start + 100]]
+                found.update({u.uid: u.email for u in auth.get_users(batch, app=self._app).users if u.email})
+            return found
+        except (exceptions.FirebaseError, google.auth.exceptions.GoogleAuthError, ValueError):
+            raise DirectoryUnavailable from None
 
     def ensure_staff_account(self, email: str, display_name: str) -> tuple[str, str]:
         import google.auth.exceptions
