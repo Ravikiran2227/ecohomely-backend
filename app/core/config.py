@@ -112,6 +112,9 @@ class Settings(BaseSettings):
     # UAT ONLY (owner, 22 Dec 2026): staff sign in with e-mail and password, no second factor. Off by default; accepted
     # only outside production and only with the development Firebase project.
     staff_password_only_enabled: bool = False
+    # UAT ONLY (owner, 31 Dec 2026): ONE Super Admin adds staff and changes access alone, applied at once. Off by
+    # default (two different Super Admins); accepted only outside production with the development Firebase project.
+    staff_single_admin_enabled: bool = False
     # Console "Add staff member": a service account key (JSON) of the staff Firebase project with the Firebase
     # Authentication Admin role. A secret: set it only in the hosting environment. Unset = the route answers 503.
     staff_admin_firebase_key: SecretStr | None = None
@@ -698,6 +701,11 @@ class Settings(BaseSettings):
         if not self.staff_entra_enabled and self.staff_auth_provider == "entra":  # IAM-STF-007: fail closed
             raise ValueError("STAFF_ENTRA_ENABLED=false needs STAFF_AUTH_PROVIDER=firebase (Entra would be the only "
                              "staff sign-in)")
+        if self.staff_single_admin_enabled and (
+                self.app_env == "production" or self.staff_auth_provider != "firebase"
+                or not (project == "ecohomely-dev-4e198" or project.startswith("demo-"))):
+            raise ValueError("STAFF_SINGLE_ADMIN_ENABLED is for Firebase staff sign-in on the development project, "
+                             "never production")
         if self.staff_password_only_enabled and (
                 self.app_env == "production" or self.staff_auth_provider != "firebase"
                 or not (project == "ecohomely-dev-4e198" or project.startswith("demo-"))):

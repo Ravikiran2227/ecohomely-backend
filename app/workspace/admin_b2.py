@@ -194,6 +194,38 @@ def _proposal(p: StaffAccessProposal) -> dict[str, Any]:
             "decided_at": _iso(p.decided_at), "decision_note": p.decision_note}
 
 
+# Recorded as the decider when STAFF_SINGLE_ADMIN_ENABLED applies a change without a second person (the table's
+# two_different_people check stays as it is; the audit row still names the SA who acted).
+SINGLE_ADMIN = "single-admin-mode"
+
+
+def _single_admin(request: Request) -> bool:
+    return bool(request.app.state.settings.staff_single_admin_enabled)
+
+
+def _close_pending(db: Session, staff_id: str, now: datetime) -> None:
+    """Single-admin mode: a request still waiting for a second person is closed, so it cannot block the new one."""
+    db.execute(update(StaffAccessProposal).where(StaffAccessProposal.staff_id == staff_id,
+                                                 StaffAccessProposal.state == "pending").values(
+        state="rejected", decided_by=SINGLE_ADMIN, decided_at=now, decision_note="replaced")
+        .execution_options(synchronize_session=False))
+
+
+def _apply_at_once(db: Session, row: StaffAccessProposal, m: StaffMember, actor: StaffActor, now: datetime) -> None:
+    before = {"active": m.active, "roles": sorted(r.value for r in _held(db, m.id))}
+    try:
+        _apply(db, row, m)
+    except staff_service.RoleCombinationRefused as refused:
+        raise _fail(ErrorCode.CONFLICT, str(refused), "role_combination") from None
+    row.state, row.decided_by, row.decided_at, row.decision_note = "approved", SINGLE_ADMIN, now, row.reason_code
+    db.flush()
+    audit(db, kind="staff_access.approved", actor=actor.subject, subject=f"staff:{m.id}", now=now,
+          roles=_roles(actor), department="D12", reason_code=row.reason_code, before=before,
+          after={"proposal": f"sp-{row.id}", "single_admin": True, "action": row.action, "role": row.role,
+                 "department": row.department, "active": m.active,
+                 "roles": sorted(r.value for r in _held(db, m.id))})
+
+
 def _member(db: Session, staff_id: str) -> StaffMember:
     member = db.get(StaffMember, staff_id)
     if member is None:
@@ -247,6 +279,8 @@ def add_member(body: AddStaffBody, request: Request, actor: AnyStaff, db: DbSess
             raise _fail(ErrorCode.CONFLICT, "This person is already a staff member; change their roles instead.",
                         "already_staff")
         m = staff_service.upsert_staff_member(db, tenant, uid, body.display_name)
+        if _single_admin(request):
+            _close_pending(db, m.id, now)
         row = StaffAccessProposal(staff_id=m.id, action="grant_role", role=body.role.value, department=None,
                                   reason_code=body.reason_code, note=body.note, state="pending",
                                   proposed_by=actor.subject, proposed_at=now)
@@ -259,6 +293,8 @@ def add_member(body: AddStaffBody, request: Request, actor: AnyStaff, db: DbSess
                         "proposal_pending") from None
         audit(db, kind="staff.added", actor=actor.subject, subject=f"staff:{m.id}", now=now, roles=_roles(actor),
               department="D12", reason_code=body.reason_code, after={"proposal": f"sp-{row.id}", "role": body.role.value})
+        if _single_admin(request):
+            _apply_at_once(db, row, m, actor, now)
         return {"staff_id": m.id, "proposal": _proposal(row), "password_email": password_email}
 
 
@@ -370,7 +406,8 @@ def _problem(db: Session, m: StaffMember, action: str, role: str | None, departm
 
 
 @router.post("/staff-admin/members/{staff_id}/proposals", status_code=201)
-def propose_access(staff_id: StaffId, body: AccessBody, actor: AnyStaff, db: DbSession, now: Now) -> dict[str, Any]:
+def propose_access(staff_id: StaffId, body: AccessBody, request: Request, actor: AnyStaff, db: DbSession,
+                   now: Now) -> dict[str, Any]:
     with _refusals_roll_back(db):
         _need(R.SA in actor.roles, "Only SA proposes staff access changes.")
         _no_contact(body.note, "note")
@@ -382,6 +419,8 @@ def propose_access(staff_id: StaffId, body: AccessBody, actor: AnyStaff, db: DbS
         problem = _problem(db, m, body.action, role, dept)
         if problem is not None:
             raise _fail(ErrorCode.CONFLICT, problem[1], problem[0])
+        if _single_admin(request):
+            _close_pending(db, staff_id, now)
         row = StaffAccessProposal(staff_id=staff_id, action=body.action, role=role, department=dept,
                                   reason_code=body.reason_code, note=body.note, state="pending",
                                   proposed_by=actor.subject, proposed_at=now)
@@ -395,6 +434,8 @@ def propose_access(staff_id: StaffId, body: AccessBody, actor: AnyStaff, db: DbS
         audit(db, kind="staff_access.proposed", actor=actor.subject, subject=f"staff:{staff_id}", now=now,
               roles=_roles(actor), department="D12", reason_code=body.reason_code,
               after={"proposal": f"sp-{row.id}", "action": body.action, "role": role, "department": dept})
+        if _single_admin(request):
+            _apply_at_once(db, row, m, actor, now)
         return _proposal(row)
 
 

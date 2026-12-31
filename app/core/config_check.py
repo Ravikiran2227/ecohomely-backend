@@ -205,6 +205,8 @@ def _staff_auth_errors(settings: Settings, deployment: str | None) -> list[str]:
         errors.append("Firebase staff sign-in must require the TOTP second factor")
     if settings.staff_password_only_enabled and deployment not in (None, "development"):
         errors.append("STAFF_PASSWORD_ONLY_ENABLED is allowed only for DEPLOYMENT_ENV=development")
+    if settings.staff_single_admin_enabled and deployment not in (None, "development"):
+        errors.append("STAFF_SINGLE_ADMIN_ENABLED is allowed only for DEPLOYMENT_ENV=development")
     project = (settings.staff_firebase_project_id or "").strip()
     if deployment == "development":
         if project != DEV_FIREBASE_PROJECT_ID and not project.startswith("demo-"):

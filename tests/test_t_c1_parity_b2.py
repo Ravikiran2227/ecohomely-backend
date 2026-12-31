@@ -234,3 +234,22 @@ def test_add_staff_member_gives_no_access_until_a_second_sa_approves(client: Tes
     with db.session_factory() as s:
         events = s.scalars(select(StaffAuditEvent).where(StaffAuditEvent.subject == f"staff:{staff_id}")).all()
     assert "example.test" not in str([(e.after, e.before) for e in events])
+
+
+def test_single_admin_mode_applies_a_change_at_once(client: TestClient, db: Database) -> None:
+    client.app.state.settings.staff_firebase_project_id = "demo-ecohomely"
+    client.app.state.staff_directory = _Directory()
+    waiting = _propose(client, "sa1", "stf-cs1", action="grant_role", role="qr")
+    assert waiting["state"] == "pending"
+    client.app.state.settings.staff_single_admin_enabled = True
+    # the request left waiting is closed and the new change applies without a second person
+    done = _propose(client, "sa1", "stf-cs1", action="grant_role", role="qr")
+    assert done["state"] == "approved" and done["decided_by"] == "single-admin-mode"
+    added = client.post(f"{ADMIN}/members", headers=who("sa1"), json={
+        "email": "new.trainer@example.test", "display_name": "New Trainer", "role": "tr", "reason_code": "joined"})
+    assert added.status_code == 201, added.text
+    assert client.get(f"{ADMIN}/members/{added.json()['staff_id']}", headers=who("sa1")).json()["roles"] == ["tr"]
+    # the second SA can be removed, the last one never, and nobody changes their own access
+    assert _propose(client, "sa1", "stf-sa2", action="revoke_role", role="sa")["state"] == "approved"
+    assert _propose(client, "sa1", "stf-sa1", action="revoke_role", role="sa")["reason"] == "separation_of_duties"
+    assert client.get(f"{ADMIN}/members/stf-sa1", headers=who("sa1")).json()["roles"] == ["sa"]

@@ -44,3 +44,13 @@ def test_password_only_staff_sign_in_is_off_by_default_and_only_for_the_developm
         make_settings(staff_firebase_project_id="some-other-project", **firebase)
     with pytest.raises(ValueError):
         make_settings(app_env="production", staff_firebase_project_id="ecohomely-app", **firebase)
+
+
+def test_single_admin_setting_is_only_for_the_development_project() -> None:
+    from tests.conftest import make_settings
+
+    firebase = {"staff_auth_provider": "firebase", "staff_single_admin_enabled": True}
+    assert make_settings().staff_single_admin_enabled is False
+    assert make_settings(staff_firebase_project_id="ecohomely-dev-4e198", **firebase).staff_single_admin_enabled
+    with pytest.raises(ValueError):
+        make_settings(staff_firebase_project_id="some-other-project", **firebase)
