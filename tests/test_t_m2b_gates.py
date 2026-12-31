@@ -223,6 +223,10 @@ def test_roles_and_departments(client: TestClient, db: Database) -> None:
     assert client.get(base, headers=who("tr1")).json()["phone"].startswith("******")
     file = client.get(f"{base}/documents/aadhaar/file", headers=who("tr1"))
     assert file.status_code == 403 and reason(file) == "role_required"
+    # Instant Ops too (gate 6 picks from the same list), again without the files
+    assert client.get(f"{API}/operations/worker-applications", headers=who("io1")).json()["total"] == 1
+    assert client.get(base, headers=who("io1")).json()["phone"].startswith("******")
+    assert reason(client.get(f"{base}/documents/aadhaar/file", headers=who("io1"))) == "role_required"
     # a DH acts only as head of D11 (verification) / D4 (activation) / D2 (gate 1)
     assert client.get(base, headers=who("dh2")).status_code == 403  # heads D2, not D11
     assert client.get(base, headers=who("dh11")).status_code == 200

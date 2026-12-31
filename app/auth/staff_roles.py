@@ -30,7 +30,8 @@ class StaffActor(BaseModel):
     scoping: str = Scoping.ENFORCED.value
 
 
-def require_staff_role(*allowed: StaffRole) -> Callable[..., StaffActor]:
+def require_staff_role(*allowed: StaffRole, legacy_alias: bool = True) -> Callable[..., StaffActor]:
+    """`legacy_alias=False`: the legacy `operations` / `quality_reviewer` grants do not count as IO / QR here."""
     def dependency(request: Request,
                    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> StaffActor:
         if _realm(request) != STAFF_REALM:  # fail closed: never reachable through another realm
@@ -38,7 +39,7 @@ def require_staff_role(*allowed: StaffRole) -> Callable[..., StaffActor]:
         principal = staff_principal(request, credentials)
         # T2-M2: department scoping of grants (enforced: a role counts only with its department assignment).
         scoped = scoped_principal_roles(request.app.state, principal)
-        effective = frozenset(LEGACY_ALIAS.get(role, role) for role in scoped.roles)
+        effective = frozenset(LEGACY_ALIAS.get(role, role) if legacy_alias else role for role in scoped.roles)
         if not effective & set(allowed):
             access_logger.warning("Role denied: principal=staff:%s required=%s %s %s", principal.staff_id,
                                   "/".join(sorted(r.value for r in allowed)), request.method, request.url.path)

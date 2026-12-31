@@ -201,8 +201,9 @@ def read_kyc_file(application_id: str, doc_type: DocumentType, request: Request,
 # --- staff: P4-role versions of the onboarding routes (mounted only while INSTANT_GATES_ENFORCED) -------------------
 
 VerifierView = Annotated[StaffActor, Depends(require_staff_role(R.VO, R.DH, R.AU))]
-# The list and one application (masked): the Training Officer picks whom to train (gate 5) here. Never the files.
-ApplicationViewer = Annotated[StaffActor, Depends(require_staff_role(R.VO, R.DH, R.AU, R.TR))]
+# The list and one application (masked): the Training Officer picks whom to train (gate 5) and Instant
+# Ops whom to activate (gate 6) here. Never the files.
+ApplicationViewer = Annotated[StaffActor, Depends(require_staff_role(R.VO, R.DH, R.AU, R.TR, R.IO, legacy_alias=False))]
 Verifier = Annotated[StaffActor, Depends(require_staff_role(R.VO))]
 Decider = Annotated[StaffActor, Depends(require_staff_role(R.VO, R.DH))]
 Trainer = Annotated[StaffActor, Depends(require_staff_role(R.TR))]
@@ -226,7 +227,7 @@ def _masked_view(request: Request, db: Any, application: Any) -> OperationsAppli
 def list_applications(request: Request, actor: ApplicationViewer, db: DbSession,
                       status: ApplicationStatus | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 50,
                       offset: Annotated[int, Query(ge=0)] = 0) -> OperationsApplicationPage:
-    ensure_head_of(actor, Department.D11, unless=frozenset({R.VO, R.AU, R.TR}))
+    ensure_head_of(actor, Department.D11, unless=frozenset({R.VO, R.AU, R.TR, R.IO}))
     rows, total = onboarding.queue(db, status, limit, offset)
     return OperationsApplicationPage(
         items=[ApplicationResponse.build(r, onboarding.documents(db, r.id), _required(request)) for r in rows],
@@ -236,7 +237,7 @@ def list_applications(request: Request, actor: ApplicationViewer, db: DbSession,
 @staff_router.get("/worker-applications/{application_id}", response_model=OperationsApplicationResponse)
 def application_detail(application_id: str, request: Request, actor: ApplicationViewer,
                        db: DbSession) -> OperationsApplicationResponse:
-    ensure_head_of(actor, Department.D11, unless=frozenset({R.VO, R.AU, R.TR}))
+    ensure_head_of(actor, Department.D11, unless=frozenset({R.VO, R.AU, R.TR, R.IO}))
     return _masked_view(request, db, onboarding.load(db, application_id))
 
 
