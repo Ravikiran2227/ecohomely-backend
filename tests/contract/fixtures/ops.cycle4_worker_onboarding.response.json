@@ -30,9 +30,10 @@
       "schedule"
     ],
     "open_job_ids": [],
-    "worker_id": "w-2537202dfa71"
+    "worker_id": "w-6a3dac9e665e"
   },
   "application": {
+    "about": null,
     "approved_pincodes": [],
     "decision_reason": null,
     "documents": [
@@ -129,13 +130,14 @@
         "actor_type": "operations",
         "created_at": "2030-01-11T07:00:00+00:00",
         "details": {
-          "worker_id": "w-2537202dfa71"
+          "worker_id": "w-6a3dac9e665e"
         },
         "event_type": "approved"
       }
     ],
+    "experience_years": null,
     "home_pincode": null,
-    "id": "wap-89d2bf477cb34dae86f15ca9f89ddc27",
+    "id": "wap-364ea70046bb4756906e5e3e8de59253",
     "name": "Contract Applicant Four",
     "partner_type": "solo",
     "phone": "+919800000998",
@@ -157,6 +159,6 @@
     "training_assignment_id": null,
     "training_assignment_status": null,
     "updated_at": "2030-01-11T07:00:00+00:00",
-    "worker_id": "w-2537202dfa71"
+    "worker_id": "w-6a3dac9e665e"
   }
 }

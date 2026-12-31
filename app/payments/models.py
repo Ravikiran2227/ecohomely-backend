@@ -86,7 +86,7 @@ class Payment(TimestampMixin, Base):
     __tablename__ = "payments"
     __table_args__ = (
         CheckConstraint(in_values("status", [s.value for s in PaymentStatus]), name="status_valid"),
-        CheckConstraint("provider IN ('mock', 'razorpay')", name="provider_valid"),
+        CheckConstraint("provider IN ('mock', 'razorpay', 'cashfree')", name="provider_valid"),
         CheckConstraint(in_values("kind", [k.value for k in PaymentKind]), name="kind_valid"),
         CheckConstraint("sequence >= 1", name="sequence_positive"),
         # T-M1b: one payment per kind and sequence for a job (it was one per job).
@@ -165,7 +165,7 @@ class Refund(TimestampMixin, Base):
 class PaymentWebhookEvent(Base):
     __tablename__ = "payment_webhook_events"
     __table_args__ = (
-        CheckConstraint("provider IN ('mock', 'razorpay')", name="provider_valid"),
+        CheckConstraint("provider IN ('mock', 'razorpay', 'cashfree')", name="provider_valid"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
