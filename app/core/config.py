@@ -118,6 +118,9 @@ class Settings(BaseSettings):
     # Console "Add staff member": a service account key (JSON) of the staff Firebase project with the Firebase
     # Authentication Admin role. A secret: set it only in the hosting environment. Unset = the route answers 503.
     staff_admin_firebase_key: SecretStr | None = None
+    # Gate 1 list: staff see the Regular partners (name, masked phone), read only, from the Firestore of
+    # WORKER_FIREBASE_PROJECT_ID with STAFF_ADMIN_FIREBASE_KEY (same project only). Off by default.
+    regular_partner_directory_enabled: bool = False
     # T2-M3 (handover 10G): production accepts Firebase staff sign-in only when explicitly enabled, with revocation
     # checks on (credentials with Firebase Authentication read access, used lazily), the production project, and
     # Microsoft Entra configured as well (Entra stays accepted for Instant Ops until S2).

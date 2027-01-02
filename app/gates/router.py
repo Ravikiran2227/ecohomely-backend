@@ -22,6 +22,7 @@ Staff, mounted INSTEAD of the earlier Operations-role routes while INSTANT_GATES
 Every staff action writes an append-only audit event (actor, role, reason code, before/after)."""
 
 from datetime import UTC, datetime
+import logging
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
@@ -37,6 +38,7 @@ from app.core.errors import ApiError, ErrorCode
 from app.customers.schemas import IDEMPOTENCY_KEY_PATTERN
 from app.gates import service
 from app.gates.models import GateOutcome
+from app.gates.regular_directory import DirectoryUnavailable, directory_of
 from app.idempotency.service import run_once
 from app.kyc import service as kyc
 from app.onboarding import service as onboarding
@@ -53,7 +55,9 @@ from app.training.models import AssessmentResult, WorkerTrainingAssignment
 from app.training.router import AssignmentResponse
 from app.workers.dependencies import DbSession
 from app.workers.models import Worker
+from app.workspace.people import phone_masked
 
+logger = logging.getLogger(__name__)
 IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", pattern=IDEMPOTENCY_KEY_PATTERN)]
 ReasonCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
@@ -137,6 +141,29 @@ class RegularApprovalBody(BaseModel):
 
     regular_approval_ref: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
     reason_code: ReasonCode
+
+
+@staff_new_router.get("/regular-partners")
+def regular_partners(request: Request, actor: Annotated[StaffActor, Depends(require_staff_role(R.PM, R.DH))],
+                     db: DbSession, limit: Annotated[int, Query(ge=1, le=50)] = 10,
+                     offset: Annotated[int, Query(ge=0, le=100_000)] = 0) -> dict[str, Any]:
+    """The Regular partners, each with whether gate 1 is recorded. Same people as may record it. 503 when the list is
+    off or Firestore cannot be read; linking by sign-in id still works then."""
+    ensure_head_of(actor, Department.D2, unless=frozenset({R.PM}))
+    try:
+        rows, total = directory_of(request.app.state).page(limit, offset)
+    except DirectoryUnavailable:
+        raise ApiError(ErrorCode.UNAVAILABLE, "The Regular partner list is not available.") from None
+    except Exception as error:  # Firestore refusals and network faults: the type only, never a record or a key
+        logger.error("Regular partner list could not be read (%s).", type(error).__name__)
+        raise ApiError(ErrorCode.UNAVAILABLE, "The Regular partner list is not available.") from None
+    items = []
+    for row in rows:
+        decision = service.latest_decision(db, row["uid"], 1)
+        approved = decision is not None and decision.outcome == "passed"
+        items.append({"uid": row["uid"], "name": row["name"], "phone_masked": phone_masked(row["phone"]),
+                      "approved": approved, "regular_approval_ref": decision.reference if approved else None})
+    return {"items": items, "limit": limit, "offset": offset, "total": total, "has_more": offset + limit < total}
 
 
 @staff_new_router.put("/partner-identities/{uid}/regular-approval")

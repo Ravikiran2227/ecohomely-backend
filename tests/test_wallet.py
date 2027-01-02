@@ -6,6 +6,10 @@ import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
+from sqlalchemy import select
+from app.jobs.models import Job
+from app.earnings.ledger import week_of
+from app.earnings.models import FEE_STATUSES, MODELS, EarningEntry
 from app.db.session import Database
 from app.payments.provider import mock_payment_signature
 from app.wallet.router import balance
@@ -44,3 +48,16 @@ def test_tip_reaches_the_partner_and_can_be_withdrawn(on: TestClient, seeded_dat
     again = on.post(f"{API}/worker/withdrawals", headers=WORKER, json={"amount_minor": 1000})
     assert _reason(again) == "withdrawal_open"
     assert on.get(f"{API}/worker/wallet", headers=WORKER).json()["pending_minor"] == 5000
+
+
+def test_wallet_gives_this_weeks_fees(on: TestClient, seeded_database: Database, clock: Clock) -> None:
+    assert on.get(f"{API}/worker/wallet", headers=WORKER).json()["week_minor"] == 0
+    now = clock()
+    with seeded_database.session_factory() as db, db.begin():
+        other = next(j for j in db.scalars(select(Job.id)) if j != JOB)
+        for job_id, week, fee in ((JOB, week_of(now), 25000), (other, "2000-W01", 9000)):
+            db.add(EarningEntry(worker_id="w-1001", job_id=job_id, kind="job_fee", fee_minor=fee, currency="INR",
+                                fee_table_version="t", fee_status=FEE_STATUSES[0], model=MODELS[0],
+                                service_category="Cleaning", week=week, earned_at=now, created_at=now))
+    wallet = on.get(f"{API}/worker/wallet", headers=WORKER).json()
+    assert (wallet["week_minor"], wallet["earned_minor"]) == (25000, 34000)

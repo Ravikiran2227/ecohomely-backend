@@ -20,6 +20,7 @@ from app.core.clock import Now
 from app.core.errors import ApiError, ErrorCode
 from app.customers import service as customers
 from app.customers.identity import CurrentCustomer
+from app.earnings.ledger import week_of
 from app.earnings.models import EarningEntry
 from app.jobs.enums import JobStatus
 from app.staff.models import StaffRole as R
@@ -159,11 +160,13 @@ def verify_tip(job_id: str, body: TipVerify, request: Request, customer: Current
 
 
 @worker_router.get("/wallet")
-def wallet(worker: CurrentWorkerRecord, request: Request, db: DbSession) -> dict[str, Any]:
+def wallet(worker: CurrentWorkerRecord, request: Request, db: DbSession, now: Now) -> dict[str, Any]:
     bank = db.get(BankAccount, worker.id)
     rows = db.scalars(select(Withdrawal).where(Withdrawal.worker_id == worker.id)
                       .order_by(Withdrawal.requested_at.desc(), Withdrawal.id).limit(20))
-    return {**balance(db, worker.id), "minimum_minor": request.app.state.settings.payout_minimum_minor,
+    # This IST week's fees, for the dashboard: the screens never add up money themselves.
+    week = _total(db, EarningEntry.fee_minor, EarningEntry.worker_id == worker.id, EarningEntry.week == week_of(now))
+    return {**balance(db, worker.id), "week_minor": week, "minimum_minor": request.app.state.settings.payout_minimum_minor,
             "bank": None if bank is None else {"holder_name": bank.holder_name, "ifsc": bank.ifsc,
                                                "account_last4": bank.last4},
             "withdrawals": [_view(r) for r in rows]}
