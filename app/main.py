@@ -16,6 +16,8 @@ from app.api.health import migration_heads
 from app.api.health import router as health_router
 from app.api.production_routes import production_router
 from app.auth.entra import EntraTokenVerifier
+# Registers the job.completed -> partner fee listener. Must load whatever the payout switches say: the wallet reads it.
+from app.earnings import ledger as _earnings_ledger  # noqa: F401
 from app.auth.worker_identity import FirebaseWorkerIdentityProvider, WorkerIdentityProvider
 from app.workers.operations_router import dev_router as dev_worker_identity_router
 from app.quality.router import dev_router as dev_quality_router

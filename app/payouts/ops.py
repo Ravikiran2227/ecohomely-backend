@@ -74,7 +74,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     from app.db.session import Database
 
     settings = get_settings()
-    if not settings.instant_payouts_enabled:
+    # Crediting missed fees is also needed when the wallet (not weekly payouts) is switched on.
+    wallet_backfill = args.command == "credit-completed" and settings.instant_wallet_enabled
+    if not settings.instant_payouts_enabled and not wallet_backfill:
         print("INSTANT_PAYOUTS_ENABLED is not true; nothing to do.")
         return EXIT_DISABLED
     database = Database(settings.database_url)
