@@ -45,3 +45,14 @@ def test_off_by_default(seeded_database: Database, tmp_path: Path) -> None:
     seed_staff(seeded_database)
     for api in gates_app(seeded_database, tmp_path):
         assert api.get(URL, headers=who("pm1")).status_code == 503
+
+
+def test_a_record_without_a_phone_is_still_listed(client: TestClient) -> None:
+    class NoPhone:
+        def page(self, limit: int, offset: int) -> tuple[list[dict[str, Any]], int]:
+            return [{"uid": "uid-x", "name": None, "phone": None}], 1
+
+    client.app.state.regular_partner_directory = NoPhone()  # type: ignore[attr-defined]
+    answer = client.get(URL, headers=who("pm1"))
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["items"][0]["phone_masked"] is None

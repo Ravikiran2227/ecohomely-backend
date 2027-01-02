@@ -161,7 +161,7 @@ def regular_partners(request: Request, actor: Annotated[StaffActor, Depends(requ
     for row in rows:
         decision = service.latest_decision(db, row["uid"], 1)
         approved = decision is not None and decision.outcome == "passed"
-        items.append({"uid": row["uid"], "name": row["name"], "phone_masked": phone_masked(row["phone"]),
+        items.append({"uid": row["uid"], "name": row["name"], "phone_masked": phone_masked(row["phone"]) if row["phone"] else None,
                       "approved": approved, "regular_approval_ref": decision.reference if approved else None})
     return {"items": items, "limit": limit, "offset": offset, "total": total, "has_more": offset + limit < total}
 
