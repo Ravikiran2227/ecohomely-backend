@@ -94,7 +94,8 @@ def _view(row: Withdrawal) -> dict[str, Any]:
 
 
 def _total(db: Session, column: Any, *where: Any) -> int:
-    return db.scalar(select(func.coalesce(func.sum(column), 0)).where(*where)) or 0
+    # int(): PostgreSQL sums a BigInteger column as Decimal, which would reach the apps as text, not a number.
+    return int(db.scalar(select(func.coalesce(func.sum(column), 0)).where(*where)) or 0)
 
 
 def balance(db: Session, worker_id: str) -> dict[str, int]:
