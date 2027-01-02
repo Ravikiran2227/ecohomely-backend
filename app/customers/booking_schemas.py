@@ -19,12 +19,21 @@ from app.customers.projection import (
     STAGE_TEXT, Professional, TimelineItem, booking_reference, professional_for, stage_for,
 )
 from app.jobs.models import Job
-from app.payments.views import BookingPayment, BookingPrice, Cancellation, booking_payment, booking_price, cancellation
+from app.payments.views import (
+    BookingPayment,
+    BookingPrice,
+    Cancellation,
+    JobPaymentItem,
+    booking_payment,
+    booking_price,
+    cancellation,
+    job_payments,
+)
 from app.reclean.chain import follow_ups_by_parent
 
 # Instant Cycle 2: keys that are left out entirely while they have no value,
 # so a booking without price / payment / cancellation is byte-identical to before.
-_OPTIONAL = ("price", "payment", "cancellation", "booking_timing")
+_OPTIONAL = ("price", "payment", "payments", "cancellation", "booking_timing")
 
 
 def _utc(value: datetime) -> str:
@@ -131,11 +140,13 @@ class CustomerBookingDetail(CustomerBookingSummary):
     instructions: str | None
     # Instant Cycle 2 (omitted unless cancelled).
     cancellation: Cancellation | None = None
+    # Every payment of the booking (advance, balance, extra), so the invoice lists all that was paid.
+    payments: list[JobPaymentItem] | None = None
 
     @classmethod
     def from_job(cls, job: Job, now: datetime | None = None) -> "CustomerBookingDetail":
         return cls(**cls._fields(job, now), instructions=job.instructions,  # type: ignore[arg-type]
-                   cancellation=cancellation(job))
+                   cancellation=cancellation(job), payments=job_payments(object_session(job), job))
 
 
 class CustomerBookingPage(BaseModel):

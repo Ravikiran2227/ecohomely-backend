@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 import app.db.models  # noqa: F401
+from app.customers.booking_schemas import CustomerBookingDetail
 from app.auth.dev_actors import DevActorAuthProvider
 from app.auth.dev_provider import DevTokenAuthProvider
 from app.core.clock import get_now
@@ -178,6 +179,18 @@ def test_the_balance_needs_the_captured_advance_and_is_once_per_job(booked: tupl
         assert (balance.kind, balance.sequence, balance.amount_minor) == ("balance", 1, 59_000)
         assert payments.open_balance_payment(session, job, provider, NOW, 15).id == balance.id
         assert len(balance.receipt) <= 40 and balance.receipt != advance.receipt
+
+
+def test_the_booking_detail_lists_the_advance_and_the_balance(booked: tuple[Database, str]) -> None:
+    db, job_id = booked
+    with db.session_factory() as session, session.begin():
+        job = session.get(Job, job_id)
+        provider = MockPaymentProvider()
+        advance = payments.open_advance_payment(session, job, provider, NOW, 15)
+        advance.status, advance.provider_payment_id, advance.captured_at = "captured", "pay_x", NOW
+        payments.open_balance_payment(session, job, provider, NOW, 15)
+        detail = CustomerBookingDetail.from_job(job, NOW).model_dump()
+        assert [p["kind"] for p in detail["payments"]] == ["advance", "balance"]
 
 
 # --- concurrency on real PostgreSQL ----------------------------------------------------------------------------------
