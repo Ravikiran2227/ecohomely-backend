@@ -102,6 +102,8 @@ class BookingExtras:
     coupons_enabled: bool = False
     # COUPON_MIN_PAYABLE_MINOR (OPEN; production refuses COUPONS_ENABLED while unset): the smallest discounted total.
     coupon_min_payable_minor: int = 100  # test value (project-head decision 19 Nov 2026)
+    # INSTANT_TERRITORY_FROM_PINCODE: see `_auto_territory`.
+    territory_from_pincode: bool = False
 
 
 NO_EXTRAS = BookingExtras()
@@ -222,7 +224,7 @@ def create_customer_job(db: Session, customer: Customer, key: str, request: dict
     if service_area is not None:
         require_serviceable(db, service_area, normalised["latitude"], normalised["longitude"])
     service_pincode = _check_pincode_status(db, service_area, normalised, extras, now)
-    territory_id = _auto_territory(db, service_area, normalised, auto_territory)
+    territory_id = _auto_territory(db, service_area, normalised, auto_territory, extras.territory_from_pincode)
 
     job = Job(
         id=f"job-{uuid4().hex}", customer_id=customer.id, idempotency_key=key,
@@ -235,7 +237,7 @@ def create_customer_job(db: Session, customer: Customer, key: str, request: dict
         service_pincode=service_pincode, created_at=now, updated_at=now,
     )
     _freeze_cancellation_policy(job, extras)
-    return _insert_new_job(db, customer, key, request_fingerprint, job, now)
+    return _insert_new_job(db, customer, key, request_fingerprint, job, now, _territory_source(service_area))
 
 
 def create_package_job(db: Session, customer: Customer, key: str, request: dict[str, Any], now: datetime,
@@ -312,7 +314,7 @@ def create_package_job(db: Session, customer: Customer, key: str, request: dict[
         require_serviceable(db, service_area, normalised["latitude"], normalised["longitude"])
     # S1-T6 (CR-A11h): a scheduled booking uses the Pilot cap of its visit day (422 `pilot_cap_reached` as ASAP).
     service_pincode = _check_pincode_status(db, service_area, normalised, extras, scheduled_at if scheduled else now)
-    territory_id = _auto_territory(db, service_area, normalised, auto_territory)
+    territory_id = _auto_territory(db, service_area, normalised, auto_territory, extras.territory_from_pincode)
     price = (instant_settings.price_for(db, version.package_id, version.version)
              if extras.pricing_enabled or extras.payment_provider is not None else None)
     if price is None and extras.payment_provider is not None:
@@ -349,7 +351,7 @@ def create_package_job(db: Session, customer: Customer, key: str, request: dict[
     if extras.payment_provider is not None:
         job.status = JobStatus.PAYMENT_PENDING.value
     _freeze_cancellation_policy(job, extras)
-    job, created = _insert_new_job(db, customer, key, request_fingerprint, job, now)
+    job, created = _insert_new_job(db, customer, key, request_fingerprint, job, now, _territory_source(service_area))
     if created and coupon is not None:
         coupons.reserve(db, coupon, discount, job, customer.id, now)
     if created and extras.payment_provider is not None:
@@ -408,7 +410,7 @@ AUTO_TERRITORY_SOURCE = "service_area"
 
 
 def _auto_territory(db: Session, service_area: ServiceAreaConfig | None, normalised: Mapping[str, Any],
-                    enabled: bool) -> str | None:
+                    enabled: bool, from_pincode: bool = False) -> str | None:
     """Instant contract v1 (INSTANT_AUTO_TERRITORY, off by default): a NEW
     job's territory, derived from its booking pin through the enforced M6
     service area — only when exactly one ACTIVE territory matches
@@ -417,20 +419,33 @@ def _auto_territory(db: Session, service_area: ServiceAreaConfig | None, normali
     one that Ops path would set; it is recorded in the job's `requested`
     event metadata (`territory_id`, `territory_source`), the job's
     append-only audit trail (the Ops path itself records no event). Off,
-    or without a service area: None, exactly as before."""
-    if not enabled or service_area is None:
+    or without a service area: None, exactly as before.
+
+    `from_pincode` (INSTANT_TERRITORY_FROM_PINCODE), only while there is no
+    service area: the ACTIVE territory coded `T-<pincode>`, else None."""
+    if service_area is None:
+        pincode = normalised.get("pincode")
+        if not from_pincode or not pincode:
+            return None
+        return db.scalar(select(ServiceTerritory.id).where(ServiceTerritory.code == f"T-{pincode}",
+                                                           ServiceTerritory.active.is_(True)))
+    if not enabled:
         return None
     territory = single_active_territory_at(db, service_area, normalised["latitude"], normalised["longitude"])
     return territory.id if territory is not None else None
 
 
+def _territory_source(service_area: ServiceAreaConfig | None) -> str:
+    return AUTO_TERRITORY_SOURCE if service_area is not None else "pincode"
+
+
 def _insert_new_job(db: Session, customer: Customer, key: str, request_fingerprint: str, job: Job,
-                    now: datetime) -> tuple[Job, bool]:
+                    now: datetime, territory_source: str) -> tuple[Job, bool]:
     """Inserts the REQUESTED job and its `requested` event; a concurrent
     duplicate key answers as a replay. A territory set at creation
     (`_auto_territory`) is named in the event's metadata; otherwise the
     event is exactly as before (no metadata)."""
-    metadata = ({"territory_id": job.territory_id, "territory_source": AUTO_TERRITORY_SOURCE}
+    metadata = ({"territory_id": job.territory_id, "territory_source": territory_source}
                 if job.territory_id is not None else None)
     try:
         with db.begin_nested():  # a concurrent duplicate fails here, on the unique index

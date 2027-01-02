@@ -180,3 +180,44 @@ def test_an_assigned_job_validates_without_an_operations_territory_step(auto: Te
     # Operations can still change it before the job is offered (the same path as before).
     assert auto.put(f"/api/v1/dev/operations/jobs/{job_id}/territory", headers=OPS,
                     json={"territory_id": "t-test-sa-b"}).status_code == 200
+
+
+# --- INSTANT_TERRITORY_FROM_PINCODE: no boundary data, the territory comes from the booking's pincode --------
+
+PINCODE = "530017"
+
+
+def _pincode_territory(db: Database, active: bool = True) -> None:
+    with db.session_factory() as session, session.begin():
+        session.add(ServiceTerritory(id="t-test-pin", name="TEST PIN (synthetic)", code=f"T-{PINCODE}", active=active))
+
+
+@pytest.fixture
+def by_pincode(seeded_database: Database) -> Iterator[TestClient]:
+    yield from _client(seeded_database, None, instant_territory_from_pincode=True,
+                       bathroom_cleaning_customer_enabled=True)
+
+
+@pytest.mark.parametrize("body", [LEGACY, PACKAGE], ids=["legacy", "package"])
+def test_pincode_sets_the_territory(by_pincode: TestClient, seeded_database: Database, body: dict[str, Any]) -> None:
+    _pincode_territory(seeded_database)
+    response = _post(by_pincode, {**body, "pincode": PINCODE})
+    assert response.status_code == 201, response.text
+    job, events = _job(seeded_database, response.json()["id"])
+    assert job.territory_id == "t-test-pin"
+    assert events[0].details == {"territory_id": "t-test-pin", "territory_source": "pincode"}
+
+
+@pytest.mark.parametrize(("pincode", "active"), [(None, True), ("530099", True), (PINCODE, False)],
+                         ids=["no-pincode", "no-territory", "inactive"])
+def test_pincode_without_an_active_territory_stays_unset(
+    by_pincode: TestClient, seeded_database: Database, pincode: str | None, active: bool,
+) -> None:
+    _pincode_territory(seeded_database, active)
+    response = _post(by_pincode, {**LEGACY, **({"pincode": pincode} if pincode else {})})
+    assert response.status_code == 201, response.text
+    assert _job(seeded_database, response.json()["id"])[0].territory_id is None
+
+
+def test_the_pincode_flag_defaults_to_off(enforced_only: TestClient) -> None:
+    assert make_settings().instant_territory_from_pincode is False

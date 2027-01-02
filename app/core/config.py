@@ -258,6 +258,9 @@ class Settings(BaseSettings):
     # Operations). Off (default): `territory_id` stays None at creation.
     # Needs SERVICE_AREA_ENFORCEMENT_ENABLED (the only pin -> territory data).
     instant_auto_territory: bool = False
+    # Without the M6 service area (no boundary data yet): a new booking's territory is the ACTIVE territory coded
+    # `T-<pincode>` for the pincode the app sends. The pin is not checked against it. Off (default): unchanged.
+    instant_territory_from_pincode: bool = False
     # Instant Cycle 2 (Migration Batch A). Payments: a priced package booking
     # is created PAYMENT_PENDING with a provider order and becomes REQUESTED
     # once paid; adds the customer payment routes, the provider webhook and

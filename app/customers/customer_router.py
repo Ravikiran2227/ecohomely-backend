@@ -218,7 +218,8 @@ def create_job(body: Annotated[CustomerBookingBody, Body()], key: IdempotencyKey
         asap_lead_minutes=settings.instant_asap_lead_minutes,
         scheduled_min_notice_minutes=settings.instant_scheduled_min_notice_minutes,
         coupons_enabled=settings.marketing_enabled and settings.coupons_enabled,
-        coupon_min_payable_minor=min_payable(settings))
+        coupon_min_payable_minor=min_payable(settings),
+        territory_from_pincode=settings.instant_territory_from_pincode)
     if isinstance(body, PackageJobRequest):
         job, created = service.create_package_job(db, customer, key, body.model_dump(), now, launched,
                                                   service_area=service_area, auto_territory=auto_territory,

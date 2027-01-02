@@ -275,7 +275,8 @@ def context_from_settings(settings: Any, provider: PaymentProvider | None,
                            if settings.service_area_status_enforcement_enabled else None),
         scheduled_booking_enabled=settings.instant_scheduled_booking_enabled,
         asap_lead_minutes=settings.instant_asap_lead_minutes,
-        scheduled_min_notice_minutes=settings.instant_scheduled_min_notice_minutes)
+        scheduled_min_notice_minutes=settings.instant_scheduled_min_notice_minutes,
+        territory_from_pincode=settings.instant_territory_from_pincode)
     return VisitContext(launched=launched_package_services(settings.bathroom_cleaning_customer_enabled),
                         service_area=service_area, extras=extras, days_ahead=settings.amc_visit_create_days_ahead,
                         auto_territory=settings.instant_auto_territory)
